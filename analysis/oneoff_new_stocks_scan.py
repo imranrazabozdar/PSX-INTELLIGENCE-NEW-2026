@@ -9,7 +9,8 @@ Turso usage: SELECT only, one statement per chunk of 25 symbols, bars capped to 
 recent 400 per symbol and to trade_date <= TARGET_DATE. Nothing is written to Turso.
 Phase D is NOT read or recomputed (already stored for 27 Nov).
 
-Outputs (only): out/oneoff_new_stocks_0127.csv and out/oneoff_new_stocks_0127.txt
+Outputs (only): out/oneoff_new_stocks_0127.csv, out/oneoff_new_stocks_0127.txt
+and out/oneoff_new_stocks_0127.pdf (reportlab, pinned to backend/requirements.txt)
 """
 import argparse
 import csv
@@ -221,6 +222,89 @@ def write_outputs(out_dir, wyck, bulk, obv, meta):
     return csv_path, txt_path
 
 
+def ensure_reportlab(version="5.0.1"):
+    """Import reportlab; if absent (fire_engine/requirements.txt does not list it), install the
+    same pinned version that backend/requirements.txt uses."""
+    try:
+        import reportlab  # noqa: F401
+    except ImportError:
+        import subprocess
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", f"reportlab=={version}"])
+    import reportlab  # noqa: F401,F811
+    return reportlab
+
+
+def write_pdf(out_dir, wyck, bulk, obv, meta):
+    """Write out/oneoff_new_stocks_0127.pdf from the same result lists as the CSV/TXT."""
+    ensure_reportlab()
+    from xml.sax.saxutils import escape
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    os.makedirs(out_dir, exist_ok=True)
+    pdf_path = os.path.join(out_dir, f"{RUN_LABEL}.pdf")
+    styles = getSampleStyleSheet()
+    cell = styles["BodyText"]
+    cell.fontSize = 8
+    cell.leading = 10
+
+    def P(text, style="BodyText"):
+        return Paragraph(escape(str(text)), styles[style])
+
+    def table(header, rows):
+        data = [[P(h, "Heading5") for h in header]]
+        for r in rows:
+            data.append([P("" if v is None else v) for v in r])
+        t = Table(data, repeatRows=1, hAlign="LEFT")
+        t.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8e8e8")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ]))
+        return t
+
+    def section(title, header, rows):
+        story = [P(f"{title} ({len(rows)})", "Heading3")]
+        if rows:
+            story.append(table(header, rows))
+        else:
+            story.append(P("No hits"))
+        story.append(Spacer(1, 10))
+        return story
+
+    skipped = ", ".join(meta["skipped"]) if meta["skipped"] else "none"
+    story = [
+        P(f"PSX one-time scan of new stocks \u2014 session {TARGET_DATE}", "Title"),
+        P(f"Symbols used: {len(meta['symbols'])}. Skipped: {skipped}.", "BodyText"),
+        Spacer(1, 12),
+    ]
+    story += section(
+        "Chart Patterns (CONFIRMED and FORMING)",
+        ["Symbol", "Pattern", "State", "Signal date"],
+        [[b.get("symbol"), b.get("pattern"), b.get("state"), b.get("signal_date")] for b in bulk])
+    story += section(
+        "Wyckoff accumulation v1",
+        ["Symbol", "Score", "Class", "Signal"],
+        [[w.get("symbol"), w.get("accumulation_score"), w.get("signal_type"), TARGET_DATE]
+         for w in wyck])
+    story += section(
+        "OBV+MFI setup",
+        ["Symbol", "Close", "Label", "Signal date"],
+        [[o.get("symbol"), o.get("close", ""), "OBV_MFI_SETUP", TARGET_DATE] for o in obv])
+    story += [
+        Spacer(1, 12),
+        P("Wyckoff volume-compression component not evaluated (documented)"),
+        P("Source: daily_ohlc up to 2026-11-27, read-only"),
+    ]
+    doc = SimpleDocTemplate(pdf_path, pagesize=A4, leftMargin=36, rightMargin=36,
+                            topMargin=36, bottomMargin=36,
+                            title=f"PSX one-time scan of new stocks {TARGET_DATE}")
+    doc.build(story)
+    return pdf_path
+
+
 # ---------------------------------------------------------------- main
 
 def main(argv=None):
@@ -282,6 +366,8 @@ def main(argv=None):
         print(f"wyckoff per-symbol errors: {wyck_errors}")
     print(f"wrote {csv_path}")
     print(f"wrote {txt_path}")
+    pdf_path = write_pdf(args.out_dir, wyck, bulk, obv, meta)
+    print(f"wrote {pdf_path}")
     return 0
 
 
