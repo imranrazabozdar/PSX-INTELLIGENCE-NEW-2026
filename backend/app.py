@@ -4136,7 +4136,7 @@ def patterns_confluence(scope: str = "market"):
     excluded for having only 1 agreeing indicator; a symbol with an equal
     bull/bear vote count (a genuine split) is excluded from BOTH lists.
 
-    scope="watchlist" restricts to WATCHLIST_SYMBOLS (108 symbols);
+    scope="watchlist" restricts to WATCHLIST_SYMBOLS (131 symbols);
     scope="market" (default) covers every symbol any family scanned.
     Reads only already-cached scan results (one Turso round trip via
     scan_cache_engine.latest_many) -- makes no live detector calls, so
@@ -5003,6 +5003,8 @@ WATCHLIST_SYMBOLS = [
     'ICL', 'MEBL', 'NML', 'SITC',
     'DWSM', 'HWQS', 'ANSM', 'MIRKS', 'SKRS', 'FRSM',
     'CHBL', 'PASM', 'GFIL', 'ANL', 'KTML', 'TOWL', 'ARUJ', 'KML', 'NCL',
+    'CWHC', 'RPL', 'SPEL', 'CEPB', 'HTL', 'WAFI', 'LSECL', 'LSEFSL', 'FDPL', 'DLL', 'TPLL', 'PAKQATAR',
+    'SHNI', 'MFL', 'AGHA', 'BAPL', 'DFSM', 'RUBY', 'CTM', 'SSML', 'GSPM', 'SAIF', 'ARCTM',
 ]
 WATCHLIST_REFRESH_INTERVAL = int(os.getenv("PSX_WATCHLIST_REFRESH_INTERVAL", "1800"))  # 30 min
 # User-confirmed PSX session times. Each weekday maps to a LIST of

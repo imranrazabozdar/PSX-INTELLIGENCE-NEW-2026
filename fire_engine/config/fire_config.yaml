@@ -324,6 +324,23 @@ stocks:
     - KML
     - NCL
     - NML
+    - CWHC
+    - RPL
+    - SPEL
+    - CEPB
+    - DLL
+    - PAKQATAR
+    - SHNI
+    - MFL
+    - BAPL
+    - DFSM
+    - RUBY
+    - CTM
+    - SSML
+    - GSPM
+    - SAIF
+    - ARCTM
+    - SITC
 
 exclusion:
   enabled: true
