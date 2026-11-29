@@ -81,3 +81,23 @@ def test_select_symbols_applies_nml_rule_and_universe():
     assert all(s in universe for s in syms)
     syms2, _ = S.select_symbols(universe, lambda s: "2026-01-15")
     assert "NML" in syms2
+
+
+def test_write_pdf_creates_pdf_header_from_synthetic_input(tmp_path):
+    bulk = [{"symbol": "AAA", "pattern": "Double Bottom", "state": "CONFIRMED",
+             "signal_date": "2026-11-27"}]
+    wyck = [{"symbol": "BBB", "accumulation_score": 3.5, "signal_type": "ACCUMULATION"}]
+    obv = [{"symbol": "CCC", "close": 12.34}]
+    meta = {"symbols": ["AAA", "BBB", "CCC"], "skipped": ["NML (first bar 2024-01-01)"],
+            "rows_read": 10, "symbols_with_bars": 3}
+    path = S.write_pdf(str(tmp_path), wyck, bulk, obv, meta)
+    assert path.endswith("oneoff_new_stocks_0127.pdf")
+    with open(path, "rb") as f:
+        assert f.read(5) == b"%PDF-"
+
+
+def test_write_pdf_handles_empty_sections(tmp_path):
+    meta = {"symbols": [], "skipped": [], "rows_read": 0, "symbols_with_bars": 0}
+    path = S.write_pdf(str(tmp_path), [], [], [], meta)
+    with open(path, "rb") as f:
+        assert f.read(5) == b"%PDF-"
