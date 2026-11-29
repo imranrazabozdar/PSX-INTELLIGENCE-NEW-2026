@@ -314,6 +314,16 @@ stocks:
     - MIRKS
     - SKRS
     - FRSM
+    - CHBL
+    - PASM
+    - GFIL
+    - ANL
+    - KTML
+    - TOWL
+    - ARUJ
+    - KML
+    - NCL
+    - NML
 
 exclusion:
   enabled: true
