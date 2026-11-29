@@ -1,0 +1,34 @@
+name: ONE-OFF new stocks scan (read-only, 2026-11-27)
+
+# Manual, read-only one-off. Reads daily_ohlc only (SELECT), writes nothing to Turso.
+# Output is the out/ folder uploaded as an artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r fire_engine/requirements.txt
+      - name: Run read-only one-off scan
+        env:
+          LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
+          LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
+          PYTHONUNBUFFERED: "1"
+        run: python analysis/oneoff_new_stocks_scan.py --out-dir out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oneoff-new-stocks-0127
+          path: out/
