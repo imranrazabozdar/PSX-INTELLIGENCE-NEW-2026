@@ -308,6 +308,12 @@ stocks:
     - ATRL
     - FATIMA
     - ICL
+    - DWSM
+    - HWQS
+    - ANSM
+    - MIRKS
+    - SKRS
+    - FRSM
 
 exclusion:
   enabled: true
