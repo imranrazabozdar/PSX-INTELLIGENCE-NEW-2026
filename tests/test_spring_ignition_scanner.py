@@ -167,22 +167,124 @@ def test_extract_triggers_pairs_entry_and_exit():
     assert S.extract_triggers(lab) == [{"entry": 1, "exit": 3}, {"entry": 4, "exit": None}]
 
 
-def test_stage2_requires_stage1_coil_in_prior_one_to_five_sessions():
-    # Build a labelled frame by hand: coil at bar 10, breakout at bar 12 (2 sessions later)
-    # and at bar 20 (10 sessions later, outside the window).
-    n = 25
-    base = pd.DataFrame({
+def _gate_frame(n=60):
+    """Frame where every Stage 1 / Stage 2 input passes by default (override per test)."""
+    ones = np.ones(n, dtype=bool)
+    return pd.DataFrame({
         "date": pd.bdate_range("2026-01-01", periods=n), "close": np.full(n, 100.0),
-        "volume": np.full(n, 1e6), "kc_upper": np.full(n, 101.0), "senkou_a": np.full(n, 90.0),
-        "senkou_b": np.full(n, 90.0), "vpvr_poc": np.full(n, 95.0), "rvi10": np.full(n, 70.0),
-        "vol_osc": np.full(n, 40.0), "stderr14": np.linspace(1, 3, n), "kijun26": np.full(n, 90.0),
-        "kst": np.full(n, 1.0), "kst_signal": np.zeros(n),
+        "volume": np.full(n, 1e6), "stderr_pct": np.full(n, 0.01), "ma_pinch_pct": np.full(n, 0.01),
+        "obv_slope30": np.ones(n), "pvt_slope30": np.zeros(n),
+        "w_senkou_a": np.full(n, 100.0), "w_senkou_b": np.full(n, 100.0),
+        "rvi10": np.full(n, 20.0), "vol_osc": np.full(n, -30.0), "mfi14": np.full(n, 70.0),
+        "kst": np.full(n, 1.0), "kst_signal": np.full(n, -2.0),
+        "kc_upper": np.full(n, 99.0), "senkou_a": np.full(n, 90.0), "senkou_b": np.full(n, 90.0),
+        "kijun26": np.full(n, 90.0), "stderr14": np.full(n, 1.0), "overhead_vol_share": np.full(n, 0.1),
+        "vpvr_poc": np.full(n, 120.0), "_ones": ones,
     })
-    base.loc[10, "close"] = 103.0
-    coil = np.zeros(n, dtype=bool)
-    coil[10] = True
-    coil_recent = pd.Series(coil).shift(1).fillna(False).astype(int).rolling(5, min_periods=1).max().astype(bool)
-    assert coil_recent.iloc[12] and coil_recent.iloc[15] and not coil_recent.iloc[16]
+
+
+def test_stage1_core_gates_are_required_even_with_full_score():
+    ind = _gate_frame()
+    assert S.stage1_score(ind).iloc[-1] == 5  # the score alone is not enough
+    ind.loc[:, "stderr_pct"] = 0.03  # core 1a fails
+    assert not S.stage1_signal_bool(ind).iloc[-1]
+    ind = _gate_frame()
+    ind.loc[:, "obv_slope30"] = -1.0
+    ind.loc[:, "pvt_slope30"] = -1.0  # core 1b fails (both money-flow slopes negative)
+    assert not S.stage1_signal_bool(ind).iloc[-1]
+
+
+def test_stage1_composite_score_counts_components_and_needs_three():
+    ind = _gate_frame()
+    # start from a bar where only the core gates pass: every score component false
+    ind.loc[:, "close"] = 50.0          # (a) 50 < 100*0.95 -> false
+    ind.loc[:, "rvi10"] = 80.0          # (b) false
+    ind.loc[:, "vol_osc"] = 10.0        # (c) false
+    ind.loc[:, "mfi14"] = 40.0          # (d) false
+    ind.loc[:, "kst"] = -1.0            # (e): kst<0 and kst<=kst_signal -> false
+    ind.loc[:, "kst_signal"] = -2.0
+    assert S.stage1_score(ind).iloc[-1] == 0 and not S.stage1_signal_bool(ind).iloc[-1]
+    # two components (d and e) -> 2 of 5, still no coil
+    ind.loc[:, "mfi14"] = 70.0
+    ind.loc[:, "kst"] = 1.0
+    assert S.stage1_score(ind).iloc[-1] == 2 and not S.stage1_signal_bool(ind).iloc[-1]
+    # add (a) -> 3 of 5, coil fires
+    ind.loc[:, "close"] = 100.0
+    assert S.stage1_score(ind).iloc[-1] == 3 and S.stage1_signal_bool(ind).iloc[-1]
+
+
+def test_stage1_score_components_use_trailing_windows():
+    ind = _gate_frame()
+    ind.loc[:, "rvi10"] = 80.0
+    ind.loc[10, "rvi10"] = 20.0   # one dip inside the trailing-5 window
+    comp = S.stage1_score_components(ind)
+    assert comp["b_rvi_dip"].iloc[10:15].all() and not comp["b_rvi_dip"].iloc[15]
+
+
+def _stage2_frame(n=60):
+    """Bars where the Stage 2 core gates pass; RVI and stderr ratio are set per test."""
+    ind = _gate_frame(n)
+    ind.loc[:, "close"] = 103.0           # clears KC upper 99 and cloud 90
+    ind.loc[:, "vol_osc"] = 30.0          # > 25
+    ind.loc[:, "rvi10"] = 40.0            # RVI expansion false by default
+    ind.loc[:, "stderr14"] = 1.0          # SE ratio 1.0 -> expansion false by default
+    return ind
+
+
+def _ones_at(n, idx):
+    s = pd.Series(False, index=range(n))
+    s.loc[idx] = True
+    return s
+
+
+def _s2_gate_pass(ind, s1):
+    gates, se = S.stage2_core_gates(ind, s1)
+    ok = pd.Series(True, index=ind.index)
+    for _, g in gates:
+        ok &= g.fillna(False).astype(bool)
+    return ok, gates, se
+
+
+def test_stage2_requires_stage1_within_one_to_seven_sessions():
+    n = 60
+    ind = _stage2_frame(n)
+    s1 = _ones_at(n, 10)                  # Stage 1 coil on bar 10
+    ok, gates, _ = _s2_gate_pass(ind, s1)
+    recency = gates[0][1]
+    assert not recency.iloc[10]           # same bar is not a Stage 2 recency hit
+    assert recency.iloc[11] and recency.iloc[17]   # ages 1 and 7 are included
+    assert not recency.iloc[18]           # age 8 is excluded
+
+
+def test_stage2_composite_expansion_needs_at_least_one_of_two():
+    n = 60
+    ind = _stage2_frame(n)
+    s1 = _ones_at(n, 10)
+    _, _, se = _s2_gate_pass(ind, s1)
+    comp = S.stage2_expansion_components(ind, se)
+    assert comp.sum(axis=1).iloc[15] == 0           # RVI 40 and SE ratio 1.0: score 0
+    ind.loc[:, "rvi10"] = 60.0                       # (a) RVI > 55 only: score 1
+    assert S.stage2_expansion_components(ind, se).sum(axis=1).iloc[15] == 1
+    ind.loc[:, "rvi10"] = 40.0
+    ind.loc[:, "stderr14"] = 1.5 ** np.arange(n)  # (b) SE ratio 2.25 >= 2 only
+    _, _, se2 = _s2_gate_pass(ind, s1)
+    assert S.stage2_expansion_components(ind, se2).sum(axis=1).iloc[15] == 1
+
+
+def test_vpvr_poc_is_quality_only_not_a_gate():
+    n = 60
+    ind = _stage2_frame(n)
+    # Stage 1 passes on bars 0..6: RVI dip (20) on bars 0..2 gives component (b) for bars 0..6,
+    # MFI and Senkou floor are passing; (e) KST positive adds a 3rd component.
+    ind.loc[:, "rvi10"] = np.r_[np.full(10, 20.0), np.full(n - 10, 70.0)]
+    ind.loc[:, "mfi14"] = 70.0
+    ind.loc[:, "kst"] = 1.0
+    ind.loc[:, "vpvr_poc"] = 500.0        # POC far above close: old hard gate would block this
+    out = S.label_stages(ind)
+    assert out["stage1"].iloc[9]
+    assert out["stage2"].iloc[10]        # ignition fires with the POC above close
+    assert (out["vpvr_quality"] == 0.1).all()
+    assert "vpvr_quality" in out.columns
 
 
 # ---------------------------------------------------------------- pipeline and no-lookahead

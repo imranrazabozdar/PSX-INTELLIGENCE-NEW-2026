@@ -4079,12 +4079,14 @@ def _render_spring_ignition_block():
             "poc": st.column_config.NumberColumn("60d POC", format="Rs %.2f"),
         })
     with st.expander("📖 View Rules for Spring Ignition"):
-        st.caption("**PRE_IGNITION_COIL:** close near the weekly cloud floor (within 3%), MA20/MA50 "
-                   "pinch < 2.5%, 14-bar regression std. error < 1.5% of price, RVI(10) and Vol osc "
-                   "dipped recently, OBV and PVT not falling, MFI(14) hit 70+ in the last 50 sessions, "
-                   "KST positive or turning up. **IGNITION_BREAKOUT:** a coil in the prior 1–5 sessions, "
-                   "and today a close above the daily cloud and the Keltner upper band, near the 60-day "
-                   "volume POC, with RVI > 60, Vol osc > 30, std. error expanding 2.5× and PKR 5m traded. "
+        st.caption("**PRE_IGNITION_COIL:** core gates: 14-bar regression std. error < 2.0% of price "
+                   "and MA20/MA50 pinch < 3.5%, plus OBV or PVT 30-bar slope >= 0. Composite coil score "
+                   "needs 3 of 5: close near the weekly cloud floor (within 5%), RVI(10) < 30 in the last "
+                   "5 sessions, Vol osc < -20 in the last 5, MFI(14) >= 65 in the last 50, KST positive "
+                   "or turning up. **IGNITION_BREAKOUT:** a coil 1–7 sessions earlier, and today a close "
+                   "above the Keltner upper band and the daily cloud, Vol osc > 25 and PKR 5m traded >= 5M. "
+                   "Composite expansion needs 1 of 2: RVI(10) > 55, or std. error expanding >= 2.0x. "
+                   "The 60-day volume POC is shown as a quality column, not a gate. "
                    "A pattern signal; its PSX performance is measured in docs/spring_ignition_backtest.md.")
 
 with tab_breakouts:

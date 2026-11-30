@@ -3,14 +3,12 @@
 Fully vectorized indicator layer (pandas + NumPy) with a small per-symbol state
 machine on top:
 
-  Stage 1  PRE_IGNITION_COIL   volatility/ma compression, quiet momentum dip,
-                               money-flow (OBV/PVT) not falling, recent MFI
-                               strength, KST not negative.
-  Stage 2  IGNITION_BREAKOUT   a Stage 1 coil within the prior 1-5 sessions AND a
-                               same-day breakout above the daily cloud and
-                               Keltner upper band, near the 60-day volume POC, with
-                               strong RVI / Vol_Osc / standard-error expansion and
-                               PKR 5m liquidity.
+  Stage 1  PRE_IGNITION_COIL   2 core gates (tight stderr + MA pinch; OBV or PVT slope
+                               >= 0) AND a composite coil score >= 3 of 5.
+  Stage 2  IGNITION_BREAKOUT   a Stage 1 coil 1-7 sessions earlier AND 2 core gates
+                               (Keltner-upper + 1D cloud breakout; Vol_Osc > 25 with
+                               PKR 5m liquidity) AND a composite expansion score >= 1 of 2.
+                               VPVR overhead volume is exposed as vpvr_quality (not a gate).
   Stage 3  TRAILING_EXIT       first close after a Stage 2 entry that loses the
                                Keltner upper band and the Kijun-26 with RVI < 40.
 
@@ -241,44 +239,110 @@ def add_indicators(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- stage logic
-def label_stages(ind: pd.DataFrame) -> pd.DataFrame:
+# Thresholds (v2, refactor on the full 228-symbol cross-sectional distribution; they are
+# NOT tuned on any single symbol, PASL included).
+S1_STDERR_MAX = 0.020        # core 1a: stderr_pct
+S1_PINCH_MAX = 0.035         # core 1a: ma_pinch_pct
+S1_SCORE_MIN = 3             # composite coil score, out of 5
+S1_RVI_MAX = 30.0            # score (b): min RVI_10 over trailing 5
+S1_VOLOSC_MAX = -20.0        # score (c): min Vol_Osc over trailing 5
+S1_MFI_MIN = 65.0            # score (d): max MFI_14 over trailing 50
+S1_SENKOU_FLOOR = 0.95       # score (a): Close >= min(W_Senkou) * 0.95
+S2_COIL_MIN_AGE = 1          # Stage 1 must be 1..S2_COIL_MAX_AGE sessions old
+S2_COIL_MAX_AGE = 7
+S2_VOLOSC_MIN = 25.0         # core 2b
+S2_SCORE_MIN = 1             # composite expansion score, out of 2
+S2_RVI_MIN = 55.0            # expansion (a): RVI_10 > 55
+S2_SE_RATIO_MIN = 2.0        # expansion (b): StdErr_14 / StdErr_14.shift(2) >= 2.0
+
+
+def stage1_core_gates(ind: pd.DataFrame):
+    """Ordered core gates for PRE_IGNITION_COIL (each a boolean Series)."""
+    return [
+        ("S1 core: stderr_pct<0.020 & ma_pinch_pct<0.035",
+         (ind["stderr_pct"] < S1_STDERR_MAX) & (ind["ma_pinch_pct"] < S1_PINCH_MAX)),
+        ("S1 core: OBV slope30>=0 or PVT slope30>=0",
+         (ind["obv_slope30"] >= 0) | (ind["pvt_slope30"] >= 0)),
+    ]
+
+
+def stage1_score_components(ind: pd.DataFrame) -> pd.DataFrame:
+    """The five coil-score components (a)-(e), each a boolean column."""
     c = ind["close"]
     kst_d = ind["kst"].diff()
     rising3 = (kst_d > 0) & (kst_d.shift(1) > 0) & (kst_d.shift(2) > 0)
+    comp = pd.DataFrame(index=ind.index)
+    comp["a_senkou_floor"] = (c >= np.minimum(ind["w_senkou_a"], ind["w_senkou_b"]) * S1_SENKOU_FLOOR)
+    comp["b_rvi_dip"] = ind["rvi10"].rolling(5).min() < S1_RVI_MAX
+    comp["c_volosc_dip"] = ind["vol_osc"].rolling(5).min() < S1_VOLOSC_MAX
+    comp["d_mfi_strength"] = ind["mfi14"].rolling(50).max() >= S1_MFI_MIN
+    comp["e_kst"] = (ind["kst"] > 0) | ((ind["kst"] > ind["kst_signal"]) & rising3)
+    return comp.fillna(False).astype(bool)
 
-    s1 = (
-        (c >= np.minimum(ind["w_senkou_a"], ind["w_senkou_b"]) * 0.97)
-        & (ind["ma_pinch_pct"] < 0.025)
-        & (ind["stderr_pct"] < 0.015)
-        & (ind["rvi10"].rolling(5).min() < 25)
-        & (ind["vol_osc"].rolling(5).min() < -25)
-        & (ind["obv_slope30"] >= 0)
-        & (ind["pvt_slope30"] >= 0)
-        & (ind["mfi14"].rolling(50).max() >= 70)
-        & ((ind["kst"] > 0) | ((ind["kst"] > ind["kst_signal"]) & rising3))
-    ).fillna(False).astype(bool)
 
-    coil_recent = s1.shift(1).fillna(False).astype(int).rolling(5, min_periods=1).max().astype(bool)
+def stage1_score(ind: pd.DataFrame) -> pd.Series:
+    return stage1_score_components(ind).sum(axis=1).astype(int)
+
+
+def stage1_signal_bool(ind: pd.DataFrame) -> pd.Series:
+    """PRE_IGNITION_COIL per bar: 2 core gates AND composite coil score >= 3 of 5."""
+    ok = pd.Series(True, index=ind.index)
+    for _, g in stage1_core_gates(ind):
+        ok &= g.fillna(False).astype(bool)
+    return (ok & (stage1_score(ind) >= S1_SCORE_MIN)).astype(bool)
+
+
+def stage2_core_gates(ind: pd.DataFrame, s1: pd.Series):
+    """Ordered core gates for IGNITION_BREAKOUT (the Stage 1 recency gate comes first)."""
+    c = ind["close"]
+    coil_recent = (s1.shift(1).fillna(False).astype(int)
+                   .rolling(S2_COIL_MAX_AGE, min_periods=1).max().astype(bool))
     se_prev2 = ind["stderr14"].shift(2)
     se_ratio = (ind["stderr14"] / se_prev2).where(se_prev2 > 0)
-    s2 = (
-        coil_recent
-        & (c > np.maximum(ind["senkou_a"], ind["senkou_b"]))
-        & (c > ind["kc_upper"])
-        & (c >= ind["vpvr_poc"] * 0.98)
-        & (ind["rvi10"] > 60)
-        & (ind["vol_osc"] > 30)
-        & (se_ratio >= 2.5)
-        & (c * ind["volume"] >= LIQ_MIN_PKR)
-    ).fillna(False).astype(bool)
+    return [
+        ("S2 recency: Stage 1 within prior 1..7 sessions", coil_recent),
+        ("S2 core 1a: Close > KC_Upper(20,1)",
+         c > ind["kc_upper"]),
+        ("S2 core 1b: Close > max(1D Senkou A, 1D Senkou B)",
+         c > np.maximum(ind["senkou_a"], ind["senkou_b"])),
+        ("S2 core 2a: Vol_Osc > 25.0", ind["vol_osc"] > S2_VOLOSC_MIN),
+        ("S2 core 2b: Close*Volume >= 5,000,000", c * ind["volume"] >= LIQ_MIN_PKR),
+    ], se_ratio
 
+
+def stage2_expansion_components(ind: pd.DataFrame, se_ratio: pd.Series) -> pd.DataFrame:
+    comp = pd.DataFrame(index=ind.index)
+    comp["a_rvi_expansion"] = ind["rvi10"] > S2_RVI_MIN
+    comp["b_stderr_expansion"] = se_ratio >= S2_SE_RATIO_MIN
+    return comp.fillna(False).astype(bool)
+
+
+def vpvr_quality(ind: pd.DataFrame) -> pd.Series:
+    """Quality column only (NOT a gate): share of trailing 60-bar volume transacted in the
+    top 30% of the window's price range (overhead supply). Lower is cleaner."""
+    return ind["overhead_vol_share"]
+
+
+def label_stages(ind: pd.DataFrame) -> pd.DataFrame:
+    s1 = stage1_signal_bool(ind)
+    gates, se_ratio = stage2_core_gates(ind, s1)
+    ok = pd.Series(True, index=ind.index)
+    for _, g in gates:
+        ok &= g.fillna(False).astype(bool)
+    exp_comp = stage2_expansion_components(ind, se_ratio)
+    s2 = (ok & (exp_comp.sum(axis=1) >= S2_SCORE_MIN)).astype(bool)
+
+    c = ind["close"]
     exit_c = (
         (c < ind["kc_upper"]) & (c < ind["kijun26"]) & (ind["rvi10"] < 40)
     ).fillna(False).astype(bool)
 
     out = ind.copy()
     out["stage1"] = s1.to_numpy()
+    out["stage1_score"] = stage1_score(ind).to_numpy()
     out["stage2"] = s2.to_numpy()
+    out["stage2_score"] = exp_comp.sum(axis=1).to_numpy()
+    out["vpvr_quality"] = vpvr_quality(ind).to_numpy()
     out["exit_cond"] = exit_c.to_numpy()
     out["signal"], out["in_trade"] = _run_state_machine(out["stage1"].to_numpy(),
                                                        out["stage2"].to_numpy(),
