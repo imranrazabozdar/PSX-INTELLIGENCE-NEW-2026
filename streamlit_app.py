@@ -4028,6 +4028,69 @@ with tab_chart_patterns:
             st.dataframe(_df, hide_index=True)
 
 
+# ------------------------------------------------------ Spring Ignition ----
+# Spring Ignition 3-stage scanner (backend/spring_ignition_scanner.py). Sits in the
+# Breakouts tab beside the Phase D tracker so the Patterns tab stays unchanged.
+@st.cache_data(ttl=3600, show_spinner=False)
+def _spring_ignition_scan():
+    """Spring Ignition (backend/spring_ignition_scanner.py) on every daily_ohlc symbol.
+    SELECT-only via ReadOnlyDB; cached 1 h. Returns the latest-bar candidates."""
+    _sbd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend")
+    if _sbd not in sys.path:
+        sys.path.insert(0, _sbd)
+    import turso_db
+    import spring_ignition_scanner as _sis
+    results = _sis.scan_database(_sis.ReadOnlyDB(turso_db.get_connection()))
+    rows = []
+    for sym, frame in results.items():
+        hit = _sis.latest_status(frame) if frame is not None else None
+        if hit:
+            rows.append({"symbol": sym, **hit})
+    return rows
+
+def _render_spring_ignition_block():
+    st.markdown('<div class="psx-section-eyebrow">PRE-BREAKOUT COIL</div>'
+                '<div class="psx-section-title">🌀 Spring Ignition — 1D</div>', unsafe_allow_html=True)
+    try:
+        spring_rows = _spring_ignition_scan()
+    except Exception as _e:
+        st.info(f"Spring Ignition scan unavailable right now ({type(_e).__name__}).")
+        return
+    if not spring_rows:
+        st.info("No symbol shows a PRE_IGNITION_COIL or IGNITION_BREAKOUT on its latest daily candle.")
+    else:
+        names_sp = _company_names()
+        spdf = pd.DataFrame([{
+            "symbol": r["symbol"], "company": names_sp.get(r["symbol"], ""),
+            "stage": r["signal"], "date": r["date"], "close": r["close"],
+            "kc_upper": r["kc_upper"], "rvi": r["rvi10"], "vol_osc": r["vol_osc"],
+            "mfi": r["mfi14"], "stderr_pct": r["stderr_pct"], "poc": r["vpvr_poc"],
+        } for r in spring_rows])
+        st.dataframe(spdf, hide_index=True, use_container_width=True, key="spring_ignition_table",
+                     column_config={
+            "symbol": "Symbol", "company": "Company", "stage": "Stage",
+            "date": st.column_config.DateColumn("Latest bar", format="MMM DD, YYYY"),
+            "close": st.column_config.NumberColumn("Close", format="Rs %.2f"),
+            "kc_upper": st.column_config.NumberColumn("KC upper", format="%.2f"),
+            "rvi": st.column_config.NumberColumn("RVI(10)", format="%.1f"),
+            "vol_osc": st.column_config.NumberColumn("Vol osc", format="%.1f"),
+            "mfi": st.column_config.NumberColumn("MFI(14)", format="%.1f"),
+            "stderr_pct": st.column_config.NumberColumn("StdErr %", format="%.2f"),
+            "poc": st.column_config.NumberColumn("60d POC", format="Rs %.2f"),
+        })
+    with st.expander("📖 View Rules for Spring Ignition"):
+        st.caption("**PRE_IGNITION_COIL:** close near the weekly cloud floor (within 3%), MA20/MA50 "
+                   "pinch < 2.5%, 14-bar regression std. error < 1.5% of price, RVI(10) and Vol osc "
+                   "dipped recently, OBV and PVT not falling, MFI(14) hit 70+ in the last 50 sessions, "
+                   "KST positive or turning up. **IGNITION_BREAKOUT:** a coil in the prior 1–5 sessions, "
+                   "and today a close above the daily cloud and the Keltner upper band, near the 60-day "
+                   "volume POC, with RVI > 60, Vol osc > 30, std. error expanding 2.5× and PKR 5m traded. "
+                   "A pattern signal; its PSX performance is measured in docs/spring_ignition_backtest.md.")
+
+with tab_breakouts:
+    st.divider()
+    _render_spring_ignition_block()
+
 # ---------------------------------------------------------------- More ----
 with tab_more:
     st.markdown('<div class="psx-section-eyebrow">TOOLS & STATUS</div>'
