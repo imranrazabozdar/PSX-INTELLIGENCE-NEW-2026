@@ -170,10 +170,11 @@ def main():
     ap = argparse.ArgumentParser()
     for k in ("prices", "indices", "meetings"): ap.add_argument("--" + k, required=True)
     ap.add_argument("--titles"); ap.add_argument("--watchlist"); ap.add_argument("--out")
+    ap.add_argument("--min-turnover", type=float, default=2e6)
     a = ap.parse_args()
     px, idx, bm, tit = load(a)
     f = pd.concat([signs_for_symbol(g) for _, g in px.groupby("symbol")], ignore_index=True)
-    f = f[f.valid & (f.turn20 >= 2e6)]
+    f = f[f.valid & (f.turn20 >= a.min_turnover)]
     K, M = market_context(px, idx, f)
     sec, rel = sector_lag(px, bm, K)
     f = f.merge(M[["relief", "med"]], left_on="date", right_index=True, how="left")

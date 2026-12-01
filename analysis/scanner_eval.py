@@ -19,6 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     for k in ("signals", "prices", "indices", "meetings"): ap.add_argument("--" + k, required=True)
     ap.add_argument("--titles"); ap.add_argument("--watchlist"); ap.add_argument("--out", required=True)
+    ap.add_argument("--min-turnover", type=float, default=2e6, help="median daily PKR turnover over the 60 days before the signal")
     a = ap.parse_args()
     px = pd.read_csv(a.prices, parse_dates=["date"]).sort_values(["symbol", "date"])
     I = pd.read_csv(a.indices, parse_dates=["date"]); I["symbol"] = I.symbol.str.strip()
@@ -30,8 +31,10 @@ def main():
     S = S[S.symbol.isin(set(px.symbol))].sort_values(["scanner", "side", "symbol", "date"])
     # one signal per scanner/side/symbol per 28 days
     S = S[S.groupby(["scanner", "side", "symbol"]).date.diff().dt.days.fillna(999) > 28].reset_index(drop=True)
-    turn = px.assign(t=px.close * px.volume).groupby("symbol").t.median()
-    S = S[S.symbol.map(turn) >= 2e6].reset_index(drop=True)
+    # liquidity judged AT SIGNAL TIME (60-day median turnover before the signal), not over 5 years
+    px["t60"] = (px.close * px.volume).groupby(px.symbol).transform(lambda s: s.shift(1).rolling(60, min_periods=20).median())
+    S = S.merge(px[["symbol", "date", "t60"]], on=["symbol", "date"], how="left")
+    S = S[S.t60 >= a.min_turnover].reset_index(drop=True)
     S["kse_ok"] = ~S.date.map(bear).fillna(False).astype(bool)
     S["no_exdate"], S["no_results"] = calendar_flags(S, bm)
     S["no_inquiry"], _ = inquiry_flag(S, tit)
