@@ -248,3 +248,14 @@ if __name__ == "__main__":
     print(f"Session {out['session']} | KSE-100 {out['regime']} | breadth {out['breadth']:.0%} | relief day {out['relief']}")
     for k in ("buy", "watch", "exit"):
         print(f"\n=== {k.upper()} ==="); print(out[k].to_string(index=False) if len(out[k]) else "none")
+
+
+def index_links(daily, kse=None):
+    """{SYMBOL: (index_link, kse_corr)} for every symbol with >= 80 sessions (used by the app and the PDF)."""
+    d = daily.copy(); d["date"] = pd.to_datetime(d["date"])
+    for c in ("close", "volume"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    by = {s: g.reset_index(drop=True) for s, g in d.dropna(subset=["close"]).sort_values(["symbol", "date"]).groupby("symbol")
+          if len(g) >= 80}
+    rets = pd.DataFrame({s: g.set_index("date").close.pct_change() for s, g in by.items()}) if by else None
+    return {s: (v["index_link"], v["kse_corr"]) for s, v in profiles(by, kse, rets).items()}

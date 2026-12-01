@@ -844,6 +844,33 @@ def _premium_sections(conn, session):
     return [b, x]
 
 
+LINK_GROUPS = ("Chart Patterns", "Patterns", "Breakouts")
+
+
+def _add_index_links(conn, session, sections):
+    """Insert an 'Index Link' column (FOLLOWS / AGAINST / INDEPENDENT / PARTIAL KSE-100 + correlation) right after
+    Symbol in every Chart Patterns / Patterns / Breakouts table. Reuses the daily_ohlc read of the Support/Premium
+    sections; any failure leaves the tables unchanged."""
+    try:
+        from analysis import premium_setups as ps
+        if session not in _CTX:
+            _support_rows(conn, session)
+        if session not in _CTX:
+            return
+        df, kse = _CTX[session][0], _CTX[session][1]
+        links = ps.index_links(df, kse)
+    except Exception:
+        return
+    for s in sections:
+        if s.get("group") not in LINK_GROUPS or "Symbol" not in s.get("columns", []) or "Index Link" in s["columns"]:
+            continue
+        i = s["columns"].index("Symbol")
+        s["columns"] = s["columns"][:i + 1] + ["Index Link"] + s["columns"][i + 1:]
+        for r in s["rows"]:
+            v = links.get(str(r.get("Symbol", "")).upper())
+            r["Index Link"] = f"{v[0]} ({v[1]:+.2f})" if v else ""
+
+
 def load_company_names():
     """{SYMBOL: official name} from the PSX symbol directory the app uses. Empty on any failure:
     the Company column then stays blank rather than guessing."""
@@ -917,6 +944,7 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
     # Support Setups: validated support-zone watchlist and buy candidates (never breaks the report).
     sections.extend(_support_sections(conn, session))
     sections.extend(_premium_sections(conn, session))
+    _add_index_links(conn, session, sections)
 
     # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))
@@ -1456,7 +1484,7 @@ def render_pdf(path, session_date, sections, generated_at=None):
     # ---- cover -------------------------------------------------------------------------------
     story = [Spacer(1, 4 * mm)]
     banner = [Paragraph("PSX Daily Patterns Report", h1), Spacer(1, 8),
-              Paragraph(_esc(f"Covers Chart Patterns, Patterns and Breakouts. FIRE Engine content is excluded. "
+              Paragraph(_esc(f"Covers Chart Patterns, Patterns, Breakouts, Premium Setups and Support Setups. FIRE Engine content is excluded. "
                              f"Generated {generated_at}."), cover_meta)]
     banner_tbl = Table([[banner]], colWidths=[width])
     banner_tbl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), NAVY),

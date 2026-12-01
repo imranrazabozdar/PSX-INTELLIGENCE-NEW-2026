@@ -711,3 +711,20 @@ def test_premium_sections_failure_still_returns_tables():
     rpt._CTX.clear()
     secs = rpt._premium_sections(Boom(), "2026-11-25")
     assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
+
+
+def test_index_link_column_added_to_pattern_sections(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    monkeypatch.delenv("SUPPORT_SETUPS_HOURLY", raising=False)
+    rpt._CTX.clear()
+    with tempfile.TemporaryDirectory() as d:
+        conn = rpt.ReadOnlyConnection(_support_db(d, False))
+        sym = _support_daily(False).symbol.iloc[0]
+        secs = [rpt._section("Patterns", "Long-Side (Bullish)", "t", [{"symbol": sym, "x": 1}], "src",
+                             spec=[("Symbol", ["symbol"]), ("X", ["x"])]),
+                rpt._section("Support Setups", "Setup 1", "t2", [{"symbol": sym}], "src", spec=[("Symbol", ["symbol"])])]
+        rpt._add_index_links(conn, "2026-11-25", secs)
+        assert secs[0]["columns"] == ["Symbol", "Index Link", "X"]
+        assert "Index Link" in secs[0]["rows"][0]
+        assert "Index Link" not in secs[1]["columns"]          # only Chart Patterns / Patterns / Breakouts
+    rpt._CTX.clear()
