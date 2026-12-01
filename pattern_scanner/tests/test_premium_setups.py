@@ -1,0 +1,73 @@
+import os
+import sqlite3
+import sys
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+for p in (ROOT, os.path.join(ROOT, "analysis"), os.path.join(ROOT, "backend")):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import premium_setups as PS  # noqa: E402
+import premium_ui as PU  # noqa: E402
+
+
+def _synthetic(n=260, squeeze_last=True):
+    dates = pd.bdate_range("2025-01-01", periods=n)
+    rows = []
+    rng = np.random.default_rng(0)
+    for s in ("AAA", "BBB", "CCC"):
+        px = 50 + np.cumsum(rng.normal(0, 0.3, n))
+        if s == "AAA" and squeeze_last:
+            px[-60:-1] = 50 + rng.normal(0, 0.05, 59)      # tight base -> ATR contracts
+            px[-1] = px[-60:-1].max() * 1.08                 # +8% breakout above 40d high
+        rg = np.full(n, 0.01)
+        if s == "AAA" and squeeze_last:
+            rg[-16:-1] = 0.002                                 # ranges shrink into the breakout
+        for d, c, r in zip(dates, px, rg):
+            rows.append((s, d, c * (1 - r / 2), c * (1 + r), c * (1 - r), c, 2e6))
+    return pd.DataFrame(rows, columns=["symbol", "date", "open", "high", "low", "close", "volume"])
+
+
+def test_compute_keys_and_squeeze():
+    out = PS.compute(_synthetic(), kse=None, run_scanners=False)
+    assert {"session", "regime", "breadth", "relief", "buy", "watch", "exit"} <= set(out)
+    assert out["regime"] == "UNKNOWN"
+    assert "AAA" in set(out["buy"].symbol)
+    p1 = out["buy"][(out["buy"].symbol == "AAA") & (out["buy"].strategy == "P1 Squeeze breakout")]
+    assert len(p1) == 1
+    row = p1.iloc[0]
+    assert row.action == "BUY candidate"
+    assert abs(row.risk_pct + 10.0) < 0.2 and row.target > row.close
+
+
+def test_bear_regime_forces_wait():
+    k = pd.Series(np.linspace(200, 100, 260), index=pd.bdate_range("2025-01-01", periods=260))
+    out = PS.compute(_synthetic(), kse=k, run_scanners=False)
+    assert out["regime"] == "BEAR"
+    assert (out["buy"].action == "WAIT (filter)").all()
+
+
+def test_apply_flags_results_meeting():
+    out = PS.compute(_synthetic(), kse=None, run_scanners=False)
+    sess = pd.Timestamp(out["session"])
+    mt = pd.DataFrame([dict(symbol="AAA", meeting_date=sess + pd.Timedelta(days=3), ex_date=None,
+                            dividend=None, bonus=None, right=None)])
+    got = PU.apply_flags(out, mt)
+    r = got["buy"][got["buy"].symbol == "AAA"].iloc[0]
+    assert "results meeting" in r["flags"] and r["action"] == "WAIT (filter)"
+
+
+def test_load_daily_and_split_kse():
+    df = _synthetic(60, squeeze_last=False)
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE daily_ohlc(symbol TEXT, trade_date TEXT, open REAL, high REAL, low REAL, close REAL, volume REAL)")
+    recs = [(r.symbol, r.date.strftime("%Y-%m-%d"), r.open, r.high, r.low, r.close, r.volume) for r in df.itertuples()]
+    recs += [("KSE100", d.strftime("%Y-%m-%d"), 1, 1, 1, 100 + i, 0) for i, d in enumerate(df.date.unique())]
+    conn.executemany("INSERT INTO daily_ohlc VALUES (?,?,?,?,?,?,?)", recs)
+    got = PU.load_daily(conn)
+    rest, kse = PU.split_kse(got)
+    assert kse is not None and len(kse) == 60 and "KSE100" not in set(rest.symbol)
+    assert set(rest.symbol) == {"AAA", "BBB", "CCC"}

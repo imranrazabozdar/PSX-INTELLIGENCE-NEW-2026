@@ -1014,9 +1014,9 @@ if _health_db.get("on_local_fallback"):
 elif _health_banner.get("status") == "error":
     st.warning(f"⚠️ Backend unreachable: {_health_banner.get('reason')} — data below may be stale or missing.")
 
-tab_home, tab_intraday, tab_screener, tab_pulse, tab_dss, tab_patterns, tab_breakouts, tab_chart_patterns, tab_more = st.tabs(
+tab_home, tab_intraday, tab_screener, tab_pulse, tab_dss, tab_patterns, tab_breakouts, tab_premium, tab_chart_patterns, tab_more = st.tabs(
     ["🏠 Home", "⚡ Intraday", "🔍 Screener", "📰 Pulse", "🎯 Stock Research", "🕯️ Patterns", "🚀 Breakouts",
-     "📐 Chart Patterns", "⚙️ More"]
+     "💎 Premium Setups", "📐 Chart Patterns", "⚙️ More"]
 )
 
 
@@ -3973,6 +3973,18 @@ with tab_breakouts:
                                _pat_refresh_params)
     except Exception as _e:
         st.warning(f"Breakouts tab unavailable: {type(_e).__name__}: {_e}")
+
+
+with tab_premium:
+    try:
+        import premium_ui as _premium_ui
+        try:
+            _pnames = _company_names()
+        except Exception:
+            _pnames = None
+        _premium_ui.render_tab(_pnames)
+    except Exception as _e:
+        st.warning(f"Premium Setups tab unavailable: {type(_e).__name__}: {_e}")
 
 
 # ---------------------------------------------------------- Chart Patterns ----
