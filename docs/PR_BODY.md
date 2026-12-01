@@ -1,3 +1,22 @@
+## WINNER_DNA: bottom-up PSX multibagger event study (run 46541702202, success)
+
+### What changed in this pass
+- `analysis/psx_winner_events.py` (new, read-only): Tier 1 (+80%/45 sessions) and Tier 2 (+50%/30 sessions) winners, failed-breakout controls, 45-bar cooldown, 12 causal pattern flags, indicator features reused from `backend/spring_ignition_scanner.py`, `fire_engine/phase_d_badges._rsi` and `pattern_scanner/bulkowski_detector.py`. Discovery search on pre-2023 events only; the top 10 combinations are frozen before validation on 2023-01-01 to 2026-11-27.
+- `docs/psx_multibagger_anatomy.md` (new): pattern frequency and lift, PASL comparison, the 10 frozen combinations with discovery and validation side by side, method and limits.
+- `.github/workflows/multiyear_backtest.yml`: audit mode `WINNER_DNA` (only its step runs for it).
+- `.gitignore`: `*.parquet` added (`out/` was already ignored).
+- Spring Ignition scanner files are unchanged in this pass.
+
+### Result (honest read)
+- Pre-2023 has only 4 Tier 1 winners; 2023-2026 has 202. Discovery lifts rest on 4 events.
+- 7 of 10 frozen combinations pass the pre-declared validation rule; 3 fail (combos 3, 4, 10).
+- No combination has a positive median clean-exit return in either period (validation medians -2.8% to -6.4%). Validation means are positive, carried by a few large winners.
+- Survivors are mostly low-price, low-turnover and wide-Keltner profiles that coincided with the 2023-26 rally. This is not a tradable signal.
+- PASL 2026-10-14 was an ignition candidate and matched frozen combos 2, 5, 7 and 10.
+- Turso: 239 statements, all SELECT, 0 rows written.
+
+---
+
 ## Spring Ignition scanner v2: core gates + composite scores (status: backtest run, PASL calibration not reproduced)
 
 ### What changed
