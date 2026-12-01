@@ -95,12 +95,12 @@ def test_headings_order_chart_patterns_patterns_breakouts():
         conn = rpt.ReadOnlyConnection(_connect(_local_db_with(d)))
         _, sections = rpt.collect_sections(conn, session_date="2026-11-25")
         tree = rpt.heading_tree(sections)
-        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts"]
+        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Premium Setups", "Support Setups"]
         patterns_subs = [sub for g, subs in tree if g == "Patterns" for sub, _ in subs]
         assert patterns_subs == ["Market Behaviour", "Long-Side (Bullish)", "Short-Side (Bearish)",
                                  "Structural Patterns", "Volatility Intelligence",
                                  "Wyckoff Institutional Accumulation 2.0 (RESEARCH)"]
-        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts"]
+        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Premium Setups", "Support Setups"]
 
 
 def test_wyckoff_2_is_its_own_subheading_outside_long_side():
@@ -607,3 +607,124 @@ def test_banners_are_marked_keep_with_next():
     assert out == [banner, rule]
     assert banner.keepWithNext == 1 and rule.keepWithNext == 1
     assert not getattr(Spacer(1, 1), "keepWithNext", 0)
+
+
+# ---- Support Setups --------------------------------------------------------------------------
+def _support_daily(reclaim, n=200, sym="SUPP"):
+    """Rise to 20, fall to a 10-close base inside a 2% band at 10 (bottom of range), then drift below
+    EMA50 inside the zone; `reclaim` makes the last close jump back above EMA50 (<= support*1.08)."""
+    import numpy as np
+    import pandas as pd
+    closes = [10.4] * 30 + list(np.linspace(10.4, 11.3, 70)) + list(np.linspace(11.3, 10.2, 10)) \
+        + [10.0, 10.05, 10.1, 10.0, 10.05, 10.1, 10.0, 10.05, 10.1, 10.0, 10.05, 10.1] \
+        + [10.4, 10.5, 10.6, 10.5, 10.4, 10.3, 10.1, 10.05]
+    closes = list(closes)
+    if reclaim:
+        closes[-1] = 10.7
+    dates = pd.bdate_range(end="2026-11-25", periods=len(closes))
+    c = np.array(closes)
+    return pd.DataFrame({"symbol": sym, "date": dates, "open": c, "high": c * 1.003, "low": c * 0.997,
+                         "close": c, "volume": 1e6})
+
+
+def test_support_setup1_row_on_1d():
+    from analysis import support_setups as ss
+    s1, s2 = ss.scan(_support_daily(False))
+    assert [r["timeframe"] for r in s1] == ["1d"]
+    r = s1[0]
+    assert r["symbol"] == "SUPP" and r["close"] < 11 and r["tests"] >= 1
+    assert s2 == []
+
+
+def test_support_setup2_reclaim_row():
+    from analysis import support_setups as ss
+    s1, s2 = ss.scan(_support_daily(True))
+    assert any(r["trigger"] == "RECLAIM_1D" for r in s2)
+
+
+def _support_db(tmp, reclaim):
+    df = _support_daily(reclaim)
+    path = os.path.join(tmp, f"sp{int(reclaim)}.db")
+    c = sqlite3.connect(path)
+    c.execute("CREATE TABLE daily_ohlc (symbol TEXT, trade_date TEXT, open REAL, high REAL, low REAL, "
+              "close REAL, volume REAL)")
+    c.executemany("INSERT INTO daily_ohlc VALUES (?,?,?,?,?,?,?)",
+                  [(r.symbol, r.date.strftime("%Y-%m-%d"), r.open, r.high, r.low, r.close, r.volume)
+                   for r in df.itertuples()])
+    c.commit(); c.close()
+    c = sqlite3.connect(path); c.row_factory = sqlite3.Row
+    return c
+
+
+def test_support_sections_build_offline(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    monkeypatch.delenv("SUPPORT_SETUPS_HOURLY", raising=False)
+    with tempfile.TemporaryDirectory() as d:
+        conn = rpt.ReadOnlyConnection(_support_db(d, False))
+        secs = rpt._support_sections(conn, "2026-11-25")
+        assert [s["title"] for s in secs] == [rpt.SUPPORT2_TITLE, rpt.SUPPORT1_TITLE]
+        s1 = secs[1]
+        assert len(s1["rows"]) == 1 and s1["rows"][0]["Action"] == "WATCH (not a buy)"
+        assert "Break Level" in s1["columns"] and "Flags" in s1["columns"]
+        conn2 = rpt.ReadOnlyConnection(_support_db(d, True))
+        s2 = rpt._support_sections(conn2, "2026-11-25")[0]
+        assert s2["rows"] and s2["rows"][0]["Action"] == "BUY candidate"
+        assert s2["note"] == rpt.SUPPORT2_NOTE
+        path, pages, size = rpt.render_pdf(os.path.join(d, "r.pdf"), "2026-11-25", secs,
+                                           generated_at="2026-11-26 06:00 UTC")
+        assert os.path.getsize(path) > 0
+
+
+def test_support_sections_failure_still_returns_tables():
+    class Boom:
+        def execute(self, *a, **k):
+            raise RuntimeError("db down")
+    secs = rpt._support_sections(Boom(), "2026-11-25")
+    assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
+    assert all("unavailable: RuntimeError: db down" in s["empty_text"] for s in secs)
+
+
+# ---- Premium Setups --------------------------------------------------------------------------
+def test_premium_sections_build_offline(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    monkeypatch.delenv("SUPPORT_SETUPS_HOURLY", raising=False)
+    monkeypatch.delenv("PREMIUM_SCANNERS", raising=False)
+    rpt._CTX.clear()
+    with tempfile.TemporaryDirectory() as d:
+        conn = rpt.ReadOnlyConnection(_support_db(d, True))
+        secs = rpt._premium_sections(conn, "2026-11-25")
+        assert [s["title"] for s in secs] == [rpt.PREMIUM_BUY_TITLE, rpt.PREMIUM_EXIT_TITLE]
+        assert all(s["group"] == "Premium Setups" for s in secs)
+        b = secs[0]
+        assert "Index Link" in b["columns"] and "Tech Follow" in b["columns"] and "Action" in b["columns"]
+        assert b["rows"] and all(r["Action"] in ("BUY candidate", "WAIT (filter)") for r in b["rows"])
+        path, pages, size = rpt.render_pdf(os.path.join(d, "p.pdf"), "2026-11-25", secs,
+                                           generated_at="2026-11-26 06:00 UTC")
+        assert os.path.getsize(path) > 0
+    rpt._CTX.clear()
+
+
+def test_premium_sections_failure_still_returns_tables():
+    class Boom:
+        def execute(self, *a, **k):
+            raise RuntimeError("db down")
+    rpt._CTX.clear()
+    secs = rpt._premium_sections(Boom(), "2026-11-25")
+    assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
+
+
+def test_index_link_column_added_to_pattern_sections(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    monkeypatch.delenv("SUPPORT_SETUPS_HOURLY", raising=False)
+    rpt._CTX.clear()
+    with tempfile.TemporaryDirectory() as d:
+        conn = rpt.ReadOnlyConnection(_support_db(d, False))
+        sym = _support_daily(False).symbol.iloc[0]
+        secs = [rpt._section("Patterns", "Long-Side (Bullish)", "t", [{"symbol": sym, "x": 1}], "src",
+                             spec=[("Symbol", ["symbol"]), ("X", ["x"])]),
+                rpt._section("Support Setups", "Setup 1", "t2", [{"symbol": sym}], "src", spec=[("Symbol", ["symbol"])])]
+        rpt._add_index_links(conn, "2026-11-25", secs)
+        assert secs[0]["columns"] == ["Symbol", "Index Link", "X"]
+        assert "Index Link" in secs[0]["rows"][0]
+        assert "Index Link" not in secs[1]["columns"]          # only Chart Patterns / Patterns / Breakouts
+    rpt._CTX.clear()

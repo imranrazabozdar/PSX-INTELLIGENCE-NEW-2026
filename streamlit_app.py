@@ -1014,9 +1014,9 @@ if _health_db.get("on_local_fallback"):
 elif _health_banner.get("status") == "error":
     st.warning(f"⚠️ Backend unreachable: {_health_banner.get('reason')} — data below may be stale or missing.")
 
-tab_home, tab_intraday, tab_screener, tab_pulse, tab_dss, tab_patterns, tab_breakouts, tab_chart_patterns, tab_more = st.tabs(
+tab_home, tab_intraday, tab_screener, tab_pulse, tab_dss, tab_patterns, tab_breakouts, tab_premium, tab_chart_patterns, tab_more = st.tabs(
     ["🏠 Home", "⚡ Intraday", "🔍 Screener", "📰 Pulse", "🎯 Stock Research", "🕯️ Patterns", "🚀 Breakouts",
-     "📐 Chart Patterns", "⚙️ More"]
+     "💎 Premium Setups", "📐 Chart Patterns", "⚙️ More"]
 )
 
 
@@ -2830,6 +2830,11 @@ with tab_patterns:
         than a second, conflicting .style call -- a Styler only ever gets
         built once here, whether from row-tinting, R:R colouring, or both."""
         total = len(df)
+        try:  # Index Link column (FOLLOWS / AGAINST / INDEPENDENT / PARTIAL KSE-100), from premium_ui
+            import premium_ui as _pui
+            df = _pui.add_index_link(df)
+        except Exception:
+            pass
         if date_col and date_col in df.columns:
             df = df.sort_values(date_col, ascending=False, kind="stable").reset_index(drop=True)
         if total > MOBILE_ROW_CAP:
@@ -3975,6 +3980,18 @@ with tab_breakouts:
         st.warning(f"Breakouts tab unavailable: {type(_e).__name__}: {_e}")
 
 
+with tab_premium:
+    try:
+        import premium_ui as _premium_ui
+        try:
+            _pnames = _company_names()
+        except Exception:
+            _pnames = None
+        _premium_ui.render_tab(_pnames)
+    except Exception as _e:
+        st.warning(f"Premium Setups tab unavailable: {type(_e).__name__}: {_e}")
+
+
 # ---------------------------------------------------------- Chart Patterns ----
 # Bulkowski detector (pattern_scanner/bulkowski_detector.py) over daily_ohlc for the
 # stocks.universe list in fire_engine/config/fire_config.yaml. READ-ONLY: SELECT statements
@@ -4025,6 +4042,11 @@ with tab_chart_patterns:
             _df = (pd.DataFrame(_rows, columns=_CP_COLS).sort_values(["Signal Date", "Symbol"],
                                                                      ascending=[False, True])
                    if _rows else pd.DataFrame(columns=_CP_COLS))
+            try:
+                import premium_ui as _pui
+                _df = _pui.add_index_link(_df)
+            except Exception:
+                pass
             st.dataframe(_df, hide_index=True)
 
 

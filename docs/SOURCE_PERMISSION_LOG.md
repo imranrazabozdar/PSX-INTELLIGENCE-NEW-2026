@@ -112,3 +112,26 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Backfill run (2026-11-09):** `python backend/investify_ingester.py --backfill-names --live`; 2 requests to Investify (robots.txt + page), HTTP 200, no block. 21/21 existing rows matched by PSX filing id AND ticker; 0 conflicts, 0 unmatched; no inserts. `collector_runs.run_id=40` (job `investify_name_backfill`).
 - **Append-only exception (logged):** `UPDATE source_items SET source_metadata_json=...` on 21 rows. The immutability triggers do not cover that column; no other column (hash, title, ids, timestamps) changed; `source_items` count still 480. The run row's `errors` field carries the exception note ("NOT AN ERROR ...").
 - **Result:** stub-loader dry run now: 16 unlinked tickers, 16 creatable, 0 needs_name; announcement resolution 4/21 -> 21/21 after stubs. Names are Investify's display labels (e.g. "TPL Properties Ltd"), recorded as `candidate` aliases, not as verified legal names. Nothing has been written to `companies` yet.
+
+## 2026-12-01 — SCS board-meeting / results calendar + SCS index daily bars (research backtest)
+
+- **Approval:** owner, in-session 2026-12-01 ("U can fetch the announcements from scs trade page also").
+- **Sources:** `https://www.scstrade.com/MarketStatistics/MS_Announcements.aspx/chartact` (POST `{"par": <symbol>}`; board-meeting calendar: date, period, EPS, dividend, bonus, right, book-closure expiry, PSX sector, PSX PDF link) and `https://chart.scstrade.com/history` for symbols `KSE 100`, `KMI 30`, `KSE ALL ` (existing `scs_chart` source).
+- **Code:** `backend/scs_announcements.py` (honest project UA, no Referer).
+- **Runs:** one pass over 238 symbols (~240 POSTs, 0.25 s spacing) + 3 index history GETs. Results kept in the session scratchpad only; nothing written to Turso.
+- **Disclosure:** the first pass (238 POSTs) was sent with a browser-style User-Agent and Referer before this log was checked; the fetcher was switched to the honest UA afterwards and re-verified (HTTP 200). The 5-year daily-bar pull for 238 symbols used the repo's existing `backend/scs_daily.py` unchanged (it sends a browser-style UA and Referer — flagged for owner review).
+- **Not fetched:** `dps.psx.com.pk` PDF links in the calendar (RESTRICTED source).
+
+## 2026-12-01 — Investify announcement sitemaps + per-announcement titles (RESEARCH ONLY, OWNER OVERRIDE)
+
+- **Approval:** owner, in-session 2026-12-01: research/backtesting only ("for production or keeping it as part of our data we decide later"). Extends the existing Investify risk acceptance; Investify's written permission still does not exist.
+- **Requests:** robots.txt (allows `/`, `/sitemaps/*`, `/announcements/*`; disallows `/api/v1/`, `/api/account/`, `/api/auth/`, `*_rsc=` — none of which were used); `sitemap.xml` + `sitemaps/announcements/0..4` (23,639 announcement URLs, lastmod 2025-07-01..2026-12-01); 2 company pages (`/company/TRG/announcements`, `?page=4`) as probes; ~918 individual announcement pages limited to tickers/dates inside backtest trade windows (Jul-2025 onward).
+- **Conditions:** honest UA `Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)`, no Referer/spoofed headers, 4-7 s random delay per page, stop on 401/403/407/429/451/503 or CAPTCHA.
+- **Kept (facts only):** URL, ticker, date, page `<title>`. Investify summaries / og:description / sentiment NOT kept. Stored only in the session scratchpad; nothing written to Turso or the repo data.
+
+## 2026-12-01 — Research data archived to Turso (owner request)
+
+- **Approval:** owner, in-session 2026-12-01 ("Compress and save in turso for future use").
+- **Where:** `psx-data-capture` DB, single table `research_archive` (gzip'd CSV in <=900 KB BLOB chunks, sha256-checked). Tool: `analysis/research_archive.py save|load|list`.
+- **Datasets (~13.5 MB total):** prices_daily_5y (SCS), indices_daily_5y (SCS), scs_board_meetings (SCS), prices_hourly_2y (SCS), investify_announcement_index (Investify sitemap: URL/ticker/date facts only), brent_daily (FRED). Investify titles to follow once collection completes (facts only: URL, ticker, date, title).
+- **Note:** this converts the Investify research-only collection into stored data at the owner's explicit request; no Investify summaries/sentiment are stored.
