@@ -146,6 +146,11 @@ def render_tab(company_names=None):
         return df
 
     st.subheader("Buy candidates")
+    st.caption("Profile columns (last 250 sessions): **index_link** - FOLLOWS KSE (corr >= 0.6), AGAINST KSE (closed up on "
+               ">= 35% of KSE-100 -1% days), INDEPENDENT (corr < 0.25) or PARTIAL; kse_corr, beta, up_on_kse_down %. "
+               "Index link is a stable trait (persisted across periods). **tech_follow** = share of the stock's own "
+               "20-day breakouts that beat the KSE-100 over 10 days - shown for reference only: it did NOT persist "
+               "between periods in the backtest, so do not pick stocks on it.")
     b = out["buy"]
     if len(b):
         pick = st.multiselect("Strategy", sorted(b.strategy.unique()), default=sorted(b.strategy.unique()))

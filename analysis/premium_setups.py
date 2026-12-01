@@ -166,8 +166,67 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
         B["rank"] = B.strategy.map({k: i for i, k in enumerate(order)})
         B = B.sort_values(["action", "rank", "risk_pct"], ascending=[True, True, False]).drop(columns="rank")
         B = B.drop_duplicates(["strategy", "symbol"]).reset_index(drop=True)
+    X = pd.DataFrame(exit_rows)
+    prof = profiles({s: by[s] for s in set(B.get("symbol", [])) | set(watch.get("symbol", [])) | set(X.get("symbol", []))},
+                    kse, rets)
+    B, watch, X = (attach_profile(t, prof) for t in (B, watch, X))
     return dict(session=session.date().isoformat(), regime=regime, breadth=float(adv.iloc[-1]) if len(adv) else np.nan,
-                relief=relief, buy=B, watch=watch, exit=pd.DataFrame(exit_rows))
+                relief=relief, buy=B, watch=watch, exit=X)
+
+
+def profiles(by, kse, rets=None, window=250):
+    """Per-stock behaviour over the last `window` sessions.
+    index_link: FOLLOWS KSE (corr>=0.6) / AGAINST KSE (closed up on >=35% of KSE -1% days) /
+                INDEPENDENT (corr<0.25) / PARTIAL.  Persistent trait (0.60 rank-corr across periods).
+    tech_follow: share of 20-day-high breakouts followed by a positive 10-day return vs KSE.
+                 Shown for information only: it did NOT persist across periods (0.01).
+    Market series = KSE-100 if given, else the median return of the liquid universe."""
+    if not by:
+        return {}
+    if kse is not None and len(kse) > 60:
+        m = kse.sort_index().pct_change()
+    elif rets is not None:
+        m = rets.median(axis=1)
+    else:
+        return {}
+    out = {}
+    for s, g in by.items():
+        g = g.tail(window + 11).reset_index(drop=True)
+        r = g.set_index("date").close.pct_change().clip(-.15, .15)
+        x = pd.concat([r, m.reindex(r.index)], axis=1).dropna()
+        if len(x) < 60:
+            continue
+        rho = x.iloc[:, 0].corr(x.iloc[:, 1])
+        beta = np.cov(x.iloc[:, 0], x.iloc[:, 1])[0, 1] / x.iloc[:, 1].var()
+        dn = x[x.iloc[:, 1] <= -0.01]
+        up_dn = float((dn.iloc[:, 0] > 0).mean()) if len(dn) >= 8 else np.nan
+        if up_dn == up_dn and up_dn >= 0.35:
+            link = "AGAINST KSE"
+        elif rho >= 0.6:
+            link = "FOLLOWS KSE"
+        elif rho < 0.25:
+            link = "INDEPENDENT"
+        else:
+            link = "PARTIAL"
+        mi = (1 + m.reindex(g.date).fillna(0)).cumprod().values
+        c = g.close.values; hi20 = g.high.shift(1).rolling(20).max().values
+        hits = [(c[i + 10] / c[i] - 1) - (mi[i + 10] / mi[i] - 1) > 0
+                for i in range(20, len(g) - 10) if c[i] > hi20[i]]
+        tf = float(np.mean(hits)) if len(hits) >= 5 else np.nan
+        out[s] = dict(index_link=link, kse_corr=round(float(rho), 2), beta=round(float(beta), 2),
+                      up_on_kse_down=None if up_dn != up_dn else round(up_dn * 100),
+                      tech_follow=("n/a" if tf != tf else
+                                   f"{'HIGH' if tf >= 0.6 else 'LOW' if tf < 0.4 else 'MEDIUM'} ({tf:.0%} of {len(hits)} breakouts) - not predictive"))
+    return out
+
+
+def attach_profile(df, prof):
+    if df is None or not len(df):
+        return df
+    df = df.copy()
+    for k in ("index_link", "kse_corr", "beta", "up_on_kse_down", "tech_follow"):
+        df[k] = [prof.get(s, {}).get(k) for s in df.symbol]
+    return df
 
 
 if __name__ == "__main__":
