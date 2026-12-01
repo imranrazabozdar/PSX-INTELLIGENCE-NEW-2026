@@ -121,3 +121,10 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Runs:** one pass over 238 symbols (~240 POSTs, 0.25 s spacing) + 3 index history GETs. Results kept in the session scratchpad only; nothing written to Turso.
 - **Disclosure:** the first pass (238 POSTs) was sent with a browser-style User-Agent and Referer before this log was checked; the fetcher was switched to the honest UA afterwards and re-verified (HTTP 200). The 5-year daily-bar pull for 238 symbols used the repo's existing `backend/scs_daily.py` unchanged (it sends a browser-style UA and Referer — flagged for owner review).
 - **Not fetched:** `dps.psx.com.pk` PDF links in the calendar (RESTRICTED source).
+
+## 2026-12-01 — Investify announcement sitemaps + per-announcement titles (RESEARCH ONLY, OWNER OVERRIDE)
+
+- **Approval:** owner, in-session 2026-12-01: research/backtesting only ("for production or keeping it as part of our data we decide later"). Extends the existing Investify risk acceptance; Investify's written permission still does not exist.
+- **Requests:** robots.txt (allows `/`, `/sitemaps/*`, `/announcements/*`; disallows `/api/v1/`, `/api/account/`, `/api/auth/`, `*_rsc=` — none of which were used); `sitemap.xml` + `sitemaps/announcements/0..4` (23,639 announcement URLs, lastmod 2025-07-01..2026-12-01); 2 company pages (`/company/TRG/announcements`, `?page=4`) as probes; ~918 individual announcement pages limited to tickers/dates inside backtest trade windows (Jul-2025 onward).
+- **Conditions:** honest UA `Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)`, no Referer/spoofed headers, 4-7 s random delay per page, stop on 401/403/407/429/451/503 or CAPTCHA.
+- **Kept (facts only):** URL, ticker, date, page `<title>`. Investify summaries / og:description / sentiment NOT kept. Stored only in the session scratchpad; nothing written to Turso or the repo data.
