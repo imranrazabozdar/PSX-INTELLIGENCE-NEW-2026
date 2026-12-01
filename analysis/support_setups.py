@@ -143,6 +143,36 @@ def scan(daily, hourly=None, symbols=None, min_turnover=MIN_TURNOVER):
     return s1, s2
 
 
+def fetch_hourly(symbols, days=150, pause=1.0, timeout=20, session=None):
+    """Hourly bars from SCS (TradingView UDF) for `symbols` -> DataFrame[symbol, ts (PKT), o, h, l, c, v].
+    Never raises: a failing symbol is skipped; total failure returns an empty frame."""
+    import time
+    cols = ["symbol", "ts", "o", "h", "l", "c", "v"]
+    frames = []
+    try:
+        import requests
+        http = session or requests
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)"}
+        now = int(time.time())
+        for k, sym in enumerate(symbols):
+            if k:
+                time.sleep(pause)
+            try:
+                r = http.get("https://chart.scstrade.com/history", headers=headers, timeout=timeout,
+                             params={"symbol": sym, "resolution": "60", "from": now - days * 86400, "to": now})
+                j = r.json()
+                if r.status_code != 200 or j.get("s") != "ok" or not j.get("t"):
+                    continue
+                f = pd.DataFrame({"symbol": sym, "ts": pd.to_datetime(j["t"], unit="s") + pd.Timedelta(hours=5),
+                                  "o": j["o"], "h": j["h"], "l": j["l"], "c": j["c"], "v": j["v"]})
+                frames.append(f)
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=cols)
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()

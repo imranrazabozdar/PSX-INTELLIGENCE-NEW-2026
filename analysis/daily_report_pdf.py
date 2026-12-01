@@ -35,7 +35,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 # Top-level headings, in report order. Only these three app tabs are in the PDF.
-GROUP_ORDER = ("Chart Patterns", "Patterns", "Breakouts")
+GROUP_ORDER = ("Chart Patterns", "Patterns", "Breakouts", "Support Setups")
 RECENT_DAYS = 14  # the app's RECENT_SIGNAL_DAYS
 LIQUIDITY_DEFAULT = ("Highly Liquid", "Liquid", "Moderate Liquidity")
 WYCKOFF_SIGNALS = ("WATCH", "READY", "EXTREME")
@@ -648,6 +648,142 @@ def _breakouts_section(conn, session_date):
     return sec
 
 
+SUPPORT_GROUP = "Support Setups"
+SUPPORT2_TITLE = "Setup 2 - Support confirmed, back above EMA50 (buy candidates)"
+SUPPORT1_TITLE = "Setup 1 - On support, below EMA50 (watchlist)"
+SUPPORT2_NOTE = ("Backtest 2022-26, noise removed: RECLAIM_1D +2.4%/trade (54% win; +3.9-4.4% when support tested 2+), "
+                 "BREAK20 with support stop +2.2%/trade (52% win). Weaker since Jul-2025: regime-dependent.")
+SUPPORT1_NOTE = ("Buying here directly lost -0.2 to -1.1%/trade in the backtest: watch for a daily close back above "
+                 "EMA50 (Setup 2). A daily close below break_level = support broken (avoid).")
+SUPPORT2_COLUMNS = [("Symbol", ["symbol"]), ("Trigger", ["trigger"]), ("Close", ["close"]),
+                    ("Support Low", ["support_low"]), ("Support TFs", ["support_tfs"]),
+                    ("Support Tests", ["support_tests"]), ("Stop", ["stop"]), ("Risk %", ["risk_pct"]),
+                    ("Target", ["target"]), ("Flags", ["flags"]), ("Action", ["action"]), ("Note", ["note"])]
+SUPPORT1_COLUMNS = [("Symbol", ["symbol"]), ("Timeframe", ["timeframe"]), ("Close", ["close"]),
+                    ("Support Low", ["support_low"]), ("Support High", ["support_high"]), ("Tests", ["tests"]),
+                    ("Range Pos %", ["range_pos"]), ("% Above Support", ["pct_above_support"]),
+                    ("Break Level", ["break_level"]), ("Flags", ["flags"]), ("Action", ["action"])]
+KSE_SYMBOLS = ("KSE100", "KSE 100", "KSE-100")
+SUPPORT_HISTORY_SESSIONS = 260
+
+
+def _support_noise(symbols, session, kse_close=None, network=False):
+    """({symbol: flags text}, kse_bear). Network work only when `network`; any failure -> no flag."""
+    flags, bear = {}, False
+    if kse_close is not None and len(kse_close) >= 50:
+        e50 = kse_close.ewm(span=50, adjust=False).mean().iloc[-1]
+        e200 = kse_close.ewm(span=200, adjust=False).mean().iloc[-1]
+        bear = bool(kse_close.iloc[-1] < e50 < e200)
+    if not network:
+        return flags, bear
+    try:
+        backend = os.path.join(ROOT, "backend")
+        if backend not in sys.path:
+            sys.path.insert(0, backend)
+        import scs_announcements
+        s0 = datetime.strptime(session, "%Y-%m-%d").date()
+        for sym in sorted(set(symbols)):
+            try:
+                bm = scs_announcements.fetch_board_meetings(sym)
+            except Exception:
+                continue
+            parts = []
+            for _, m in bm.iterrows():
+                md = str(m.get("meeting_date") or "")[:10]
+                ex = str(m.get("ex_date") or "")[:10]
+                try:
+                    if md and md not in ("None", "nan"):
+                        d = datetime.strptime(md, "%Y-%m-%d").date()
+                        if s0 < d <= s0 + timedelta(days=7):
+                            parts.append(f"results meeting {md}")
+                        if ex and ex != "None" and ex != "nan" and d <= s0:
+                            e = datetime.strptime(ex, "%Y-%m-%d").date()
+                            if s0 <= e <= s0 + timedelta(days=28):
+                                parts.append(f"ex-date {ex}")
+                except ValueError:
+                    continue
+            if parts:
+                flags[sym] = "; ".join(dict.fromkeys(parts))
+    except Exception:
+        pass
+    return flags, bear
+
+
+def _support_sections(conn, session):
+    """The two Support Setups tables. Any failure yields the same tables, empty with the reason."""
+    rows1, rows2, msg = [], [], None
+    try:
+        rows1, rows2 = _support_rows(conn, session)
+    except Exception as e:  # the report must always build
+        msg = f"unavailable: {type(e).__name__}: {e}"
+    e1 = msg or f"No symbol is on a confirmed support zone below its EMA50 for {session}."
+    e2 = msg or f"No support-confirmed reclaim or breakout candidates for {session}."
+    s2 = _section(SUPPORT_GROUP, "Setup 2", SUPPORT2_TITLE, rows2, "analysis.support_setups.scan (daily_ohlc, SCS 1h)",
+                  note=SUPPORT2_NOTE, date=session, spec=SUPPORT2_COLUMNS, empty=e2)
+    s1 = _section(SUPPORT_GROUP, "Setup 1", SUPPORT1_TITLE, rows1, "analysis.support_setups.scan (daily_ohlc, SCS 1h)",
+                  note=SUPPORT1_NOTE, date=session, spec=SUPPORT1_COLUMNS, empty=e1)
+    return [s2, s1]
+
+
+def _support_rows(conn, session):
+    import pandas as pd
+    from analysis import support_setups as ss
+    rows = _rows(conn, "SELECT symbol, substr(trade_date,1,10) AS date, open, high, low, close, volume "
+                       "FROM daily_ohlc WHERE substr(trade_date,1,10) <= ? AND substr(trade_date,1,10) >= ?",
+                 (session, (datetime.strptime(session, "%Y-%m-%d") - timedelta(days=SUPPORT_HISTORY_SESSIONS * 7 // 5 + 10))
+                  .strftime("%Y-%m-%d")))
+    if not rows:
+        return [], []
+    df = pd.DataFrame(rows)
+    for c in ("open", "high", "low", "close", "volume"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df.dropna(subset=["close"])
+    df["date"] = pd.to_datetime(df["date"])
+    kse = None
+    kmask = df["symbol"].astype(str).str.upper().isin(KSE_SYMBOLS)
+    if kmask.any():
+        kse = df[kmask].sort_values("date").set_index("date")["close"]
+        df = df[~kmask]
+    network = os.environ.get("SUPPORT_SETUPS_NETWORK") == "1"
+    if kse is None and network:
+        # daily_ohlc carries no index row: take KSE-100 daily closes from SCS (honest UA), up to the session
+        try:
+            import requests, time as _t
+            r = requests.get("https://chart.scstrade.com/history", timeout=30,
+                             params={"symbol": "KSE 100", "resolution": "D",
+                                     "from": int(_t.time()) - 86400 * 500, "to": int(_t.time())},
+                             headers={"User-Agent": "Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)"}).json()
+            if r.get("s") == "ok":
+                ks = pd.Series(r["c"], index=pd.to_datetime(r["t"], unit="s").normalize())
+                kse = ks[ks.index <= pd.Timestamp(session)]
+        except Exception:
+            kse = None
+    hourly = None
+    if os.environ.get("SUPPORT_SETUPS_HOURLY") == "1":
+        try:
+            liquid = []
+            for s, d in df.sort_values("date").groupby("symbol"):
+                if len(d) >= 120 and (d.close * d.volume).iloc[-61:-1].median() >= ss.MIN_TURNOVER:
+                    liquid.append(s)
+            hourly = ss.fetch_hourly(liquid)
+            if hourly is None or hourly.empty:
+                hourly = None
+        except Exception:
+            hourly = None
+    s1, s2 = ss.scan(df, hourly)
+    syms = {r["symbol"] for r in s1} | {r["symbol"] for r in s2}
+    flags, bear = _support_noise(syms, session, kse, network)
+    for r in s1:
+        r["flags"] = flags.get(r["symbol"], "")
+        r["action"] = "WATCH (not a buy)"
+    for r in s2:
+        r["flags"] = flags.get(r["symbol"], "")
+        r["action"] = "WAIT (filter)" if (r["flags"] or bear) else "BUY candidate"
+        if bear:
+            r["flags"] = (r["flags"] + "; " if r["flags"] else "") + "KSE-100 BEAR"
+    return s1, s2
+
+
 def load_company_names():
     """{SYMBOL: official name} from the PSX symbol directory the app uses. Empty on any failure:
     the Company column then stays blank rather than guessing."""
@@ -718,7 +854,10 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
     # Breakouts: Phase D summary, table and per-stock checklist.
     sections.append(_breakouts_section(conn, session_date))
 
-    # Top-level order is fixed: Chart Patterns, Patterns, Breakouts (stable sort keeps sub-order).
+    # Support Setups: validated support-zone watchlist and buy candidates (never breaks the report).
+    sections.extend(_support_sections(conn, session))
+
+    # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))
     return session, sections
 
@@ -871,6 +1010,8 @@ def sub_kicker(s):
         return "ACCUMULATION FOOTPRINT"
     if sub == VOL_SUB:
         return "VOLATILITY"
+    if s["group"] == "Support Setups":
+        return "SUPPORT SETUPS"
     if sub == PHASE_D_SUB or s["group"] == "Breakouts":
         return "BREAKOUTS"
     if sub == STRUCTURAL_SUB:
