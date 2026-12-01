@@ -13,9 +13,8 @@ import requests
 
 URL = "https://www.scstrade.com/MarketStatistics/MS_Announcements.aspx/chartact"
 _HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Referer": "https://www.scstrade.com/MarketStatistics/MS_Announcements.aspx",
+    # honest project UA, no browser-mimicking headers (docs/SOURCE_PERMISSION_LOG.md)
+    "User-Agent": "Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)",
     "Content-Type": "application/json",
 }
 COLUMNS = ["symbol", "sector", "meeting_date", "period", "eps_q", "eps_cum",

@@ -112,3 +112,12 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Backfill run (2026-11-09):** `python backend/investify_ingester.py --backfill-names --live`; 2 requests to Investify (robots.txt + page), HTTP 200, no block. 21/21 existing rows matched by PSX filing id AND ticker; 0 conflicts, 0 unmatched; no inserts. `collector_runs.run_id=40` (job `investify_name_backfill`).
 - **Append-only exception (logged):** `UPDATE source_items SET source_metadata_json=...` on 21 rows. The immutability triggers do not cover that column; no other column (hash, title, ids, timestamps) changed; `source_items` count still 480. The run row's `errors` field carries the exception note ("NOT AN ERROR ...").
 - **Result:** stub-loader dry run now: 16 unlinked tickers, 16 creatable, 0 needs_name; announcement resolution 4/21 -> 21/21 after stubs. Names are Investify's display labels (e.g. "TPL Properties Ltd"), recorded as `candidate` aliases, not as verified legal names. Nothing has been written to `companies` yet.
+
+## 2026-12-01 — SCS board-meeting / results calendar + SCS index daily bars (research backtest)
+
+- **Approval:** owner, in-session 2026-12-01 ("U can fetch the announcements from scs trade page also").
+- **Sources:** `https://www.scstrade.com/MarketStatistics/MS_Announcements.aspx/chartact` (POST `{"par": <symbol>}`; board-meeting calendar: date, period, EPS, dividend, bonus, right, book-closure expiry, PSX sector, PSX PDF link) and `https://chart.scstrade.com/history` for symbols `KSE 100`, `KMI 30`, `KSE ALL ` (existing `scs_chart` source).
+- **Code:** `backend/scs_announcements.py` (honest project UA, no Referer).
+- **Runs:** one pass over 238 symbols (~240 POSTs, 0.25 s spacing) + 3 index history GETs. Results kept in the session scratchpad only; nothing written to Turso.
+- **Disclosure:** the first pass (238 POSTs) was sent with a browser-style User-Agent and Referer before this log was checked; the fetcher was switched to the honest UA afterwards and re-verified (HTTP 200). The 5-year daily-bar pull for 238 symbols used the repo's existing `backend/scs_daily.py` unchanged (it sends a browser-style UA and Referer — flagged for owner review).
+- **Not fetched:** `dps.psx.com.pk` PDF links in the calendar (RESTRICTED source).
