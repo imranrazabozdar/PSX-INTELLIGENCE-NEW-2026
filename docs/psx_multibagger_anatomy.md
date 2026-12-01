@@ -526,5 +526,47 @@ PASL 2026-10-14 matches frozen combos: [2, 5, 7, 10] (its row is evaluated on th
 * Win rates use close-to-close bars; PSX circuit breakers and thin liquidity can make fills worse than the close used here.
 * A failed validation is reported as a failure. Nothing was re-tuned after seeing 2023+ results.
 
+## ABNORMAL_VOLUME check: Abnormal Volume Surge vs WINNER_DNA population
+
+Run 46542996544 (workflow dispatch, feat/spring-ignition-scanner @ 2f01d3c), read-only, 0 Turso writes. Verdict NO-GO under the gate: no tier A-D reaches n >= 30 with a positive 2023-2026 t+1-Open clean-exit median.
 
 
+Events: 4288 (population = ignition candidates, Tier-1/Tier-2 winners and failed breakouts, 45-bar cooldown per stream). Pre-2023 = t0 < 2023-01-01; 2023-2026 = t0 >= 2023-01-01. Friction 0.45% round trip subtracted from clean exits.
+
+### 1. Tier outcomes (t0 Close basis, gross)
+
+| Tier | Rule | Period | n | PASL | SSGC | BOP | FFC | +20d>0 | Tier-1 label | +10d med / mean | +20d med / mean | +40d med / mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | RVOL_20>=5.0 & Vol_ZScore_60>=3.5 | pre-2023 | 125 | yes (2) | yes (3) | no (0) | no (0) | 18.4% | 1.6% | -4.77% / -3.26% | -9.21% / -6.91% | -12.45% / -7.62% |
+| A | RVOL_20>=5.0 & Vol_ZScore_60>=3.5 | 2023-2026 | 711 | yes (5) | yes (2) | yes (2) | yes (2) | 42.0% | 6.9% | -2.92% / +0.51% | -3.19% / +2.34% | -2.55% / +5.14% |
+| B | RVOL_20>=8.0 & Vol_ZScore_60>=4.0 | pre-2023 | 77 | yes (1) | yes (2) | no (0) | no (0) | 23.4% | 2.6% | -4.77% / -1.35% | -8.47% / -5.52% | -11.90% / -4.43% |
+| B | RVOL_20>=8.0 & Vol_ZScore_60>=4.0 | 2023-2026 | 423 | yes (5) | no (0) | no (0) | yes (1) | 41.3% | 7.8% | -2.95% / +1.06% | -3.75% / +3.55% | -2.12% / +7.17% |
+| C | RVOL_20>=10.0 & Vacuum_to_Surge_Ratio>=15.0 | pre-2023 | 90 | yes (1) | yes (2) | no (0) | no (0) | 26.7% | 3.3% | -4.55% / -1.30% | -8.01% / -4.78% | -11.09% / -3.43% |
+| C | RVOL_20>=10.0 & Vacuum_to_Surge_Ratio>=15.0 | 2023-2026 | 489 | yes (7) | no (0) | no (0) | yes (1) | 45.1% | 10.0% | -2.65% / +3.69% | -2.39% / +7.34% | +0.17% / +11.53% |
+| D | RVOL_20>=5.0 & Close*Volume>=20M PKR | pre-2023 | 114 | no (0) | yes (3) | no (0) | no (0) | 20.2% | 0.0% | -4.09% / -3.20% | -8.43% / -6.92% | -8.75% / -7.32% |
+| D | RVOL_20>=5.0 & Close*Volume>=20M PKR | 2023-2026 | 765 | yes (7) | yes (3) | yes (3) | yes (2) | 41.9% | 4.6% | -2.05% / +0.59% | -2.52% / +1.90% | -1.91% / +3.57% |
+| ALL | no filter (population baseline) | pre-2023 | 738 | yes (4) | yes (6) | yes (6) | yes (5) | 24.7% | 0.5% | -3.18% / -2.19% | -6.97% / -5.91% | -9.03% / -6.88% |
+| ALL | no filter (population baseline) | 2023-2026 | 3550 | yes (16) | yes (22) | yes (19) | yes (19) | 47.3% | 5.7% | -1.15% / +1.71% | -0.80% / +4.35% | +0.07% / +8.09% |
+
+### 2. Clean exits after 0.45% friction (both entries)
+
+| Tier | Period | n | t0 Close: n | t0 med | t0 mean | t+1 Open: fillable | locked skipped | no t+1 bar | t+1 Open med | t+1 Open mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | pre-2023 | 125 | 125 | -6.18% | -2.21% | 125 | 0 | 0 | -6.32% | -2.59% |
+| A | 2023-2026 | 711 | 710 | -5.11% | +0.82% | 699 | 11 | 1 | -6.47% | -1.04% |
+| B | pre-2023 | 77 | 77 | -5.94% | -0.12% | 77 | 0 | 0 | -6.15% | -0.40% |
+| B | 2023-2026 | 423 | 422 | -5.25% | +0.78% | 413 | 9 | 1 | -6.61% | -1.47% |
+| C | pre-2023 | 90 | 90 | -5.84% | +0.10% | 89 | 1 | 0 | -6.07% | -0.85% |
+| C | 2023-2026 | 489 | 488 | -5.01% | +5.47% | 480 | 8 | 1 | -6.60% | +2.68% |
+| D | pre-2023 | 114 | 114 | -5.08% | -2.62% | 114 | 0 | 0 | -5.82% | -3.18% |
+| D | 2023-2026 | 765 | 764 | -4.16% | +1.11% | 757 | 7 | 1 | -5.13% | -0.78% |
+| ALL | pre-2023 | 738 | 738 | -5.19% | -3.33% | 737 | 1 | 0 | -5.23% | -3.37% |
+| ALL | 2023-2026 | 3550 | 3548 | -3.98% | +2.98% | 3513 | 35 | 2 | -4.62% | +1.60% |
+
+### 3. Decision gate
+
+Rule: a tier passes if 2023-2026 n >= 30 AND the t+1-Open clean-exit median (net of friction) > 0.
+Passing tiers: none.
+VERDICT: NO-GO
+
+PASL 2026-10-14: RVOL_20=40.54, Vol_ZScore_60=11.78, Vacuum_to_Surge=301.87, turnover=108.9M PKR; is_t1=True, is_fail=False.
