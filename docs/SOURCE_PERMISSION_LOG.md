@@ -128,3 +128,10 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Requests:** robots.txt (allows `/`, `/sitemaps/*`, `/announcements/*`; disallows `/api/v1/`, `/api/account/`, `/api/auth/`, `*_rsc=` — none of which were used); `sitemap.xml` + `sitemaps/announcements/0..4` (23,639 announcement URLs, lastmod 2025-07-01..2026-12-01); 2 company pages (`/company/TRG/announcements`, `?page=4`) as probes; ~918 individual announcement pages limited to tickers/dates inside backtest trade windows (Jul-2025 onward).
 - **Conditions:** honest UA `Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)`, no Referer/spoofed headers, 4-7 s random delay per page, stop on 401/403/407/429/451/503 or CAPTCHA.
 - **Kept (facts only):** URL, ticker, date, page `<title>`. Investify summaries / og:description / sentiment NOT kept. Stored only in the session scratchpad; nothing written to Turso or the repo data.
+
+## 2026-12-01 — Research data archived to Turso (owner request)
+
+- **Approval:** owner, in-session 2026-12-01 ("Compress and save in turso for future use").
+- **Where:** `psx-data-capture` DB, single table `research_archive` (gzip'd CSV in <=900 KB BLOB chunks, sha256-checked). Tool: `analysis/research_archive.py save|load|list`.
+- **Datasets (~13.5 MB total):** prices_daily_5y (SCS), indices_daily_5y (SCS), scs_board_meetings (SCS), prices_hourly_2y (SCS), investify_announcement_index (Investify sitemap: URL/ticker/date facts only), brent_daily (FRED). Investify titles to follow once collection completes (facts only: URL, ticker, date, title).
+- **Note:** this converts the Investify research-only collection into stored data at the owner's explicit request; no Investify summaries/sentiment are stored.
