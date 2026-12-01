@@ -35,6 +35,7 @@ def main():
     for k in ("hourly", "prices", "indices", "meetings", "signals"): ap.add_argument("--" + k, required=True)
     ap.add_argument("--titles"); ap.add_argument("--out", required=True)
     ap.add_argument("--min-turnover", type=float, default=5e5)
+    ap.add_argument("--dump-all", help="write every stock-session support state (no outcomes) and exit")
     a = ap.parse_args()
     H = pd.read_pickle(a.hourly).sort_values(["symbol", "ts"]); H["d"] = H.ts.dt.normalize()
     px = pd.read_csv(a.prices, parse_dates=["date"]).sort_values(["symbol", "date"])
@@ -90,6 +91,8 @@ def main():
     E["date"] = pd.to_datetime(E.date)
     E["setup"] = np.select([(E.pos <= 0.35) & (E.tests >= 2), (E.pos <= 0.35) & (E.tests == 1), (E.pos <= 0.35)],
                            ["SUPPORT_2+", "SUPPORT_1", "BOTTOM_NO_ZONE"], "BELOW_EMA_MIDRANGE")
+    if a.dump_all:
+        E.to_csv(a.dump_all, index=False); print("dumped", len(E), "stock-session states"); return
     E = E.sort_values(["symbol", "tf", "setup", "date"])
     E = E[E.groupby(["symbol", "tf", "setup"]).date.diff().dt.days.fillna(999) > 14].reset_index(drop=True)
     # outcomes on daily bars
