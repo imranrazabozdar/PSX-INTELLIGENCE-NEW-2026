@@ -71,3 +71,18 @@ def test_load_daily_and_split_kse():
     rest, kse = PU.split_kse(got)
     assert kse is not None and len(kse) == 60 and "KSE100" not in set(rest.symbol)
     assert set(rest.symbol) == {"AAA", "BBB", "CCC"}
+
+
+def test_index_links_and_column():
+    df = _synthetic(260, squeeze_last=False)
+    # make BBB a copy of the market: index follower
+    mkt = df[df.symbol == "AAA"].set_index("date").close
+    links = PU.index_links_raw(df, kse=pd.Series(mkt.values, index=mkt.index))
+    assert set(links) == {"AAA", "BBB", "CCC"}
+    assert links["AAA"][0] == "FOLLOWS KSE" and links["AAA"][1] > 0.9
+    assert all(v[0] in ("FOLLOWS KSE", "AGAINST KSE", "INDEPENDENT", "PARTIAL") for v in links.values())
+    t = pd.DataFrame({"Symbol": ["AAA", "ZZZ"], "Pattern": ["x", "y"]})
+    out = PU.add_index_link(t, links)
+    assert list(out.columns) == ["Symbol", "Index Link", "Pattern"]
+    assert out["Index Link"].iloc[0].startswith("FOLLOWS KSE") and out["Index Link"].iloc[1] == ""
+    assert PU.add_index_link(pd.DataFrame({"x": [1]}), links).columns.tolist() == ["x"]   # no symbol col: unchanged

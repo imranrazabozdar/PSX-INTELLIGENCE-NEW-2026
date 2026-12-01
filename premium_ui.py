@@ -68,14 +68,68 @@ def apply_flags(out, meetings):
     return out
 
 
-def _compute_raw(last_date, with_hourly):
+def _ctx_raw(last_date):
+    """ONE read of daily_ohlc per trading day (shared by the Premium tab and the Index Link column)."""
     import turso_db as tdb
-    import premium_setups as PS
-    from scs_announcements import fetch_board_meetings
     df = load_daily(tdb.get_connection())
     df, kse = split_kse(df)
     if kse is None:
         kse = fetch_kse()
+    return df, kse
+
+
+def _ctx(last_date):
+    import streamlit as st
+    if "ctx" not in _CACHED:
+        _CACHED["ctx"] = st.cache_data(ttl=36 * 3600, max_entries=2, show_spinner=False)(_ctx_raw)
+    return _CACHED["ctx"](last_date)
+
+
+def index_links_raw(df, kse):
+    """{SYMBOL: 'FOLLOWS KSE' | 'AGAINST KSE' | 'INDEPENDENT' | 'PARTIAL'} for liquid symbols (pure, testable)."""
+    import premium_setups as PS
+    d = df.copy(); d["date"] = pd.to_datetime(d["date"])
+    by = {}
+    for s, g in d.sort_values(["symbol", "date"]).groupby("symbol"):
+        if len(g) >= 80:
+            by[s] = g.reset_index(drop=True)
+    rets = pd.DataFrame({s: g.set_index("date").close.pct_change() for s, g in by.items()}) if by else None
+    prof = PS.profiles(by, kse, rets)
+    return {s: (v["index_link"], v["kse_corr"]) for s, v in prof.items()}
+
+
+def index_links(last_date):
+    import streamlit as st
+    if "links" not in _CACHED:
+        def _raw(ld):
+            df, kse = _ctx(ld)
+            return index_links_raw(df, kse)
+        _CACHED["links"] = st.cache_data(ttl=36 * 3600, max_entries=2, show_spinner=False)(_raw)
+    return _CACHED["links"](last_date)
+
+
+def add_index_link(df, links=None):
+    """Insert an 'Index Link' column right after the symbol column of any table. Never raises."""
+    try:
+        if df is None or not len(df):
+            return df
+        col = next((c for c in df.columns if str(c).lower() in ("symbol", "ticker", "stock")), None)
+        if col is None or "Index Link" in df.columns:
+            return df
+        if links is None:
+            links = index_links(_latest_date())
+        lab = df[col].astype(str).str.upper().map(lambda s: f"{links[s][0]} ({links[s][1]:+.2f})" if s in links else "")
+        out = df.copy()
+        out.insert(list(out.columns).index(col) + 1, "Index Link", lab.values)
+        return out
+    except Exception:
+        return df
+
+
+def _compute_raw(last_date, with_hourly):
+    import premium_setups as PS
+    from scs_announcements import fetch_board_meetings
+    df, kse = _ctx(last_date)
     hourly = None
     if with_hourly:
         from support_setups import fetch_hourly
@@ -94,11 +148,21 @@ _CACHED = {}
 def _compute(last_date, with_hourly):
     import streamlit as st
     if "fn" not in _CACHED:
-        _CACHED["fn"] = st.cache_data(ttl=3600, show_spinner=False)(_compute_raw)
+        _CACHED["fn"] = st.cache_data(ttl=36 * 3600, max_entries=4, show_spinner=False)(_compute_raw)
     return _CACHED["fn"](last_date, with_hourly)
 
 
+_LD = {"t": 0.0, "v": None}
+
+
 def _latest_date():
+    if _LD["v"] and time.time() - _LD["t"] < 900:
+        return _LD["v"]
+    _LD["v"] = _latest_date_raw(); _LD["t"] = time.time()
+    return _LD["v"]
+
+
+def _latest_date_raw():
     import turso_db as tdb
     r = tdb.get_connection().execute("SELECT MAX(trade_date) FROM daily_ohlc").fetchall()
     return str(r[0][0])[:10]
@@ -112,13 +176,15 @@ def render_tab(company_names=None):
                f"with the filters that worked in the 5-year backtest (full write-up: {REPORT}).")
     c1, c2 = st.columns([3, 1])
     with_hourly = c1.checkbox("Include 1h/4h support (slower, ~4 min first load)", value=False)
-    if c2.button("Refresh") and "fn" in _CACHED:
-        _CACHED["fn"].clear()
+    if c2.button("Refresh"):
+        for _k in ("fn", "ctx", "links"):
+            if _k in _CACHED:
+                _CACHED[_k].clear()
     try:
         last = _latest_date()
     except Exception as e:
         st.warning(f"daily_ohlc unavailable: {type(e).__name__}: {e}"); return
-    with st.spinner("Running premium scans (cached for 1 hour)..."):
+    with st.spinner("Running premium scans (once per trading day, then cached)..."):
         out = _compute(last, with_hourly)
     reg = out["regime"]
     color = {"BULL": "green", "CHOP": "orange", "BEAR": "red"}.get(reg, "gray")

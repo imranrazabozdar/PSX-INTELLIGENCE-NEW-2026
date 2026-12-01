@@ -2830,6 +2830,11 @@ with tab_patterns:
         than a second, conflicting .style call -- a Styler only ever gets
         built once here, whether from row-tinting, R:R colouring, or both."""
         total = len(df)
+        try:  # Index Link column (FOLLOWS / AGAINST / INDEPENDENT / PARTIAL KSE-100), from premium_ui
+            import premium_ui as _pui
+            df = _pui.add_index_link(df)
+        except Exception:
+            pass
         if date_col and date_col in df.columns:
             df = df.sort_values(date_col, ascending=False, kind="stable").reset_index(drop=True)
         if total > MOBILE_ROW_CAP:
@@ -4037,6 +4042,11 @@ with tab_chart_patterns:
             _df = (pd.DataFrame(_rows, columns=_CP_COLS).sort_values(["Signal Date", "Symbol"],
                                                                      ascending=[False, True])
                    if _rows else pd.DataFrame(columns=_CP_COLS))
+            try:
+                import premium_ui as _pui
+                _df = _pui.add_index_link(_df)
+            except Exception:
+                pass
             st.dataframe(_df, hide_index=True)
 
 
