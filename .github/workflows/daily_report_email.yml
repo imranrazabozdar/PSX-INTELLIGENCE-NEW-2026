@@ -46,6 +46,7 @@ jobs:
           SESSION_DATE: ${{ github.event.inputs.session_date }}
           SUPPORT_SETUPS_HOURLY: "1"
           SUPPORT_SETUPS_NETWORK: "1"
+          PREMIUM_SCANNERS: "1"
         run: |
           if [ -n "$SESSION_DATE" ]; then
             python analysis/send_daily_report.py --session-date "$SESSION_DATE"

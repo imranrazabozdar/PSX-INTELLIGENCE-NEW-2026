@@ -35,7 +35,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 # Top-level headings, in report order. Only these three app tabs are in the PDF.
-GROUP_ORDER = ("Chart Patterns", "Patterns", "Breakouts", "Support Setups")
+GROUP_ORDER = ("Chart Patterns", "Patterns", "Breakouts", "Premium Setups", "Support Setups")
 RECENT_DAYS = 14  # the app's RECENT_SIGNAL_DAYS
 LIQUIDITY_DEFAULT = ("Highly Liquid", "Liquid", "Moderate Liquidity")
 WYCKOFF_SIGNALS = ("WATCH", "READY", "EXTREME")
@@ -770,6 +770,7 @@ def _support_rows(conn, session):
                 hourly = None
         except Exception:
             hourly = None
+    _CTX[session] = (df, kse, hourly, network)
     s1, s2 = ss.scan(df, hourly)
     syms = {r["symbol"] for r in s1} | {r["symbol"] for r in s2}
     flags, bear = _support_noise(syms, session, kse, network)
@@ -782,6 +783,65 @@ def _support_rows(conn, session):
         if bear:
             r["flags"] = (r["flags"] + "; " if r["flags"] else "") + "KSE-100 BEAR"
     return s1, s2
+
+
+_CTX = {}  # session -> (daily df, kse series, hourly df, network flag) shared by Support and Premium sections
+
+PREMIUM_GROUP = "Premium Setups"
+PREMIUM_BUY_TITLE = "Premium buy candidates (research-validated strategies)"
+PREMIUM_EXIT_TITLE = "Premium exit / avoid alerts"
+PREMIUM_BUY_NOTE = ("P1 Squeeze breakout 67% win, +7.0%/trade (2025-26) | P2 Wyckoff 1.0 READY + Phase D A+ PRIME 57% win, "
+                    "+3.6-4.1% | P3 Relief day 73% win, +8.1% | P4 Support -> EMA50 reclaim 54%, +2.4% (20d breakout 52%, "
+                    "+2.2%) | P5 Inside-day continuation 47%, +3.6%. WAIT = KSE-100 BEAR, results meeting <=7d or ex-date "
+                    "<=28d. Plan: entry next open (skip locked upper circuit), stop -10% (P4: support -1%), target +20%, "
+                    "max 20 sessions. Index link: FOLLOWS KSE corr>=0.6, AGAINST KSE up on >=35% of KSE -1% days, "
+                    "INDEPENDENT corr<0.25, else PARTIAL. Tech follow is informational only (did not persist).")
+PREMIUM_EXIT_NOTE = ("Bearish Engulfing / Bearish Expansion Breakdown / MACD+EMA200 Bearish / Evening Star in the last 3 "
+                     "sessions: the stock lagged the KSE-100 in 58-72% of cases by -1.4 to -3.6% over 20 days.")
+PREMIUM_BUY_COLUMNS = [("Strategy", ["strategy"]), ("Symbol", ["symbol"]), ("Close", ["close"]), ("Day %", ["day_pct"]),
+                       ("Stop", ["stop"]), ("Risk %", ["risk_pct"]), ("Target", ["target"]),
+                       ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
+                       ("Tech Follow", ["tech_follow"]), ("Flags", ["flags"]), ("Action", ["action"]),
+                       ("Detail", ["detail"])]
+PREMIUM_EXIT_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Alerts", ["alerts"]), ("Last Date", ["last_date"]),
+                        ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
+                        ("Action", ["action"])]
+
+
+def _premium_rows(conn, session):
+    from analysis import premium_setups as ps
+    if session not in _CTX:
+        _support_rows(conn, session)
+    if session not in _CTX:
+        return [], []
+    df, kse, hourly, network = _CTX[session]
+    out = ps.compute(df, kse, None, None, hourly, run_scanners=os.environ.get("PREMIUM_SCANNERS") == "1")
+    buy = out["buy"].to_dict("records") if len(out["buy"]) else []
+    ex = out["exit"].to_dict("records") if len(out["exit"]) else []
+    flags, bear = _support_noise({r["symbol"] for r in buy}, session, kse, network)
+    for r in buy + ex:  # compact tech-follow text for the PDF (the note explains it is informational)
+        if isinstance(r.get("tech_follow"), str):
+            r["tech_follow"] = r["tech_follow"].replace(" - not predictive", "").replace(" breakouts)", ")")
+    for r in buy:
+        f = [x for x in (flags.get(r["symbol"], ""), "KSE-100 BEAR" if bear else "") if x]
+        r["flags"] = "; ".join(f)
+        r["action"] = "WAIT (filter)" if f else "BUY candidate"
+    return buy, ex
+
+
+def _premium_sections(conn, session):
+    buy, ex, msg = [], [], None
+    try:
+        buy, ex = _premium_rows(conn, session)
+    except Exception as e:  # the report must always build
+        msg = f"unavailable: {type(e).__name__}: {e}"
+    b = _section(PREMIUM_GROUP, "Buy candidates", PREMIUM_BUY_TITLE, buy, "analysis.premium_setups.compute (daily_ohlc)",
+                 note=PREMIUM_BUY_NOTE, date=session, spec=PREMIUM_BUY_COLUMNS,
+                 empty=msg or f"No premium buy setup for {session}.")
+    x = _section(PREMIUM_GROUP, "Exit alerts", PREMIUM_EXIT_TITLE, ex, "analysis.premium_setups.compute (repo scanners)",
+                 note=PREMIUM_EXIT_NOTE, date=session, spec=PREMIUM_EXIT_COLUMNS,
+                 empty=msg or f"No exit / avoid alert in the last 3 sessions to {session}.")
+    return [b, x]
 
 
 def load_company_names():
@@ -856,6 +916,7 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
 
     # Support Setups: validated support-zone watchlist and buy candidates (never breaks the report).
     sections.extend(_support_sections(conn, session))
+    sections.extend(_premium_sections(conn, session))
 
     # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))
@@ -1012,6 +1073,8 @@ def sub_kicker(s):
         return "VOLATILITY"
     if s["group"] == "Support Setups":
         return "SUPPORT SETUPS"
+    if s["group"] == "Premium Setups":
+        return "PREMIUM SETUPS"
     if sub == PHASE_D_SUB or s["group"] == "Breakouts":
         return "BREAKOUTS"
     if sub == STRUCTURAL_SUB:

@@ -95,12 +95,12 @@ def test_headings_order_chart_patterns_patterns_breakouts():
         conn = rpt.ReadOnlyConnection(_connect(_local_db_with(d)))
         _, sections = rpt.collect_sections(conn, session_date="2026-11-25")
         tree = rpt.heading_tree(sections)
-        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Support Setups"]
+        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Premium Setups", "Support Setups"]
         patterns_subs = [sub for g, subs in tree if g == "Patterns" for sub, _ in subs]
         assert patterns_subs == ["Market Behaviour", "Long-Side (Bullish)", "Short-Side (Bearish)",
                                  "Structural Patterns", "Volatility Intelligence",
                                  "Wyckoff Institutional Accumulation 2.0 (RESEARCH)"]
-        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Support Setups"]
+        assert [g for g, _ in tree] == ["Chart Patterns", "Patterns", "Breakouts", "Premium Setups", "Support Setups"]
 
 
 def test_wyckoff_2_is_its_own_subheading_outside_long_side():
@@ -682,3 +682,32 @@ def test_support_sections_failure_still_returns_tables():
     secs = rpt._support_sections(Boom(), "2026-11-25")
     assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
     assert all("unavailable: RuntimeError: db down" in s["empty_text"] for s in secs)
+
+
+# ---- Premium Setups --------------------------------------------------------------------------
+def test_premium_sections_build_offline(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    monkeypatch.delenv("SUPPORT_SETUPS_HOURLY", raising=False)
+    monkeypatch.delenv("PREMIUM_SCANNERS", raising=False)
+    rpt._CTX.clear()
+    with tempfile.TemporaryDirectory() as d:
+        conn = rpt.ReadOnlyConnection(_support_db(d, True))
+        secs = rpt._premium_sections(conn, "2026-11-25")
+        assert [s["title"] for s in secs] == [rpt.PREMIUM_BUY_TITLE, rpt.PREMIUM_EXIT_TITLE]
+        assert all(s["group"] == "Premium Setups" for s in secs)
+        b = secs[0]
+        assert "Index Link" in b["columns"] and "Tech Follow" in b["columns"] and "Action" in b["columns"]
+        assert b["rows"] and all(r["Action"] in ("BUY candidate", "WAIT (filter)") for r in b["rows"])
+        path, pages, size = rpt.render_pdf(os.path.join(d, "p.pdf"), "2026-11-25", secs,
+                                           generated_at="2026-11-26 06:00 UTC")
+        assert os.path.getsize(path) > 0
+    rpt._CTX.clear()
+
+
+def test_premium_sections_failure_still_returns_tables():
+    class Boom:
+        def execute(self, *a, **k):
+            raise RuntimeError("db down")
+    rpt._CTX.clear()
+    secs = rpt._premium_sections(Boom(), "2026-11-25")
+    assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
