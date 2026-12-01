@@ -696,7 +696,7 @@ def test_premium_sections_build_offline(monkeypatch):
         assert [s["title"] for s in secs] == [rpt.PREMIUM_BUY_TITLE, rpt.PREMIUM_EXIT_TITLE]
         assert all(s["group"] == "Premium Setups" for s in secs)
         b = secs[0]
-        assert "Index Link" in b["columns"] and "Tech Follow" in b["columns"] and "Action" in b["columns"]
+        assert "Index Link (corr, beta)" in b["columns"] and "Tech Follow" in b["columns"] and "Action" in b["columns"]
         assert b["rows"] and all(r["Action"] in ("BUY candidate", "WAIT (filter)") for r in b["rows"])
         path, pages, size = rpt.render_pdf(os.path.join(d, "p.pdf"), "2026-11-25", secs,
                                            generated_at="2026-11-26 06:00 UTC")

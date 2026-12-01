@@ -800,12 +800,10 @@ PREMIUM_EXIT_NOTE = ("Bearish Engulfing / Bearish Expansion Breakdown / MACD+EMA
                      "sessions: the stock lagged the KSE-100 in 58-72% of cases by -1.4 to -3.6% over 20 days.")
 PREMIUM_BUY_COLUMNS = [("Strategy", ["strategy"]), ("Symbol", ["symbol"]), ("Close", ["close"]), ("Day %", ["day_pct"]),
                        ("Stop", ["stop"]), ("Risk %", ["risk_pct"]), ("Target", ["target"]),
-                       ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
-                       ("Tech Follow", ["tech_follow"]), ("Flags", ["flags"]), ("Action", ["action"]),
-                       ("Detail", ["detail"])]
+                       ("Index Link (corr, beta)", ["index_link"]), ("Tech Follow", ["tech_follow"]),
+                       ("Action", ["action"]), ("Flags / Detail", ["detail"])]
 PREMIUM_EXIT_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Alerts", ["alerts"]), ("Last Date", ["last_date"]),
-                        ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
-                        ("Action", ["action"])]
+                        ("Index Link (corr, beta)", ["index_link"]), ("Action", ["action"])]
 
 
 def _premium_rows(conn, session):
@@ -819,13 +817,31 @@ def _premium_rows(conn, session):
     buy = out["buy"].to_dict("records") if len(out["buy"]) else []
     ex = out["exit"].to_dict("records") if len(out["exit"]) else []
     flags, bear = _support_noise({r["symbol"] for r in buy}, session, kse, network)
-    for r in buy + ex:  # compact tech-follow text for the PDF (the note explains it is informational)
+    short = {"P1 Squeeze breakout": "P1 Squeeze", "P2 Wyckoff READY + Phase D PRIME": "P2 Wyckoff+PhaseD",
+             "P3 Relief day": "P3 Relief", "P4 Support -> EMA50 reclaim": "P4 Reclaim",
+             "P4 Support -> 20d breakout": "P4 Breakout", "P5 Inside-day continuation": "P5 Inside-day"}
+    for r in buy:
+        r["strategy"] = short.get(r.get("strategy"), r.get("strategy"))
+    for r in buy + ex:  # compact cells for the PDF (the note explains each field)
         if isinstance(r.get("tech_follow"), str):
             r["tech_follow"] = r["tech_follow"].replace(" - not predictive", "").replace(" breakouts)", ")")
+        if r.get("index_link"):
+            r["index_link"] = f"{r['index_link']} ({r.get('kse_corr') or 0:+.2f}, b {r.get('beta') or 0:.2f})"
+        for k in ("close", "stop", "target"):
+            if isinstance(r.get(k), (int, float)):
+                r[k] = round(float(r[k]), 2)
+        for k in ("day_pct", "risk_pct"):
+            if isinstance(r.get(k), (int, float)):
+                r[k] = round(float(r[k]), 1)
+        if isinstance(r.get("detail"), str):
+            r["detail"] = (r["detail"].replace("stop >10% away: use -10% stop or skip", "wide stop: use -10%/skip")
+                           .replace(", tests ", ", ").replace("support ", "sup "))
     for r in buy:
         f = [x for x in (flags.get(r["symbol"], ""), "KSE-100 BEAR" if bear else "") if x]
         r["flags"] = "; ".join(f)
         r["action"] = "WAIT (filter)" if f else "BUY candidate"
+        if f:
+            r["detail"] = "; ".join(x for x in (r["flags"], r.get("detail") or "") if x)
     return buy, ex
 
 
