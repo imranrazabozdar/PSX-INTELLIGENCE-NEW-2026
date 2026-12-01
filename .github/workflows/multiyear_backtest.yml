@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       audit:
-        description: 'Audits to run: CHART_PATTERNS_SANITY (read-only chart-pattern sanity on daily_ohlc only), A (watchlist), B (full market), AB, YTD (2026 year-to-date Phase D audit only), IGNITION_PATTERNS (2026 ignition pattern audit only), BULKOWSKI_PSX (Bulkowski chart-pattern audit on PSX daily_ohlc only), TIGHT_BRACKETS (read-only tight-bracket replay of Bulkowski + Phase D breakouts only), STOPPING_VOLUME (read-only stopping-volume / absorption-in-downtrend audit only), STOP_HUNT_ENTRY (read-only entry-method comparison: Baseline vs limit -3.5% vs sweep & reclaim only), POST_WAR_2025_2026 (read-only post-war setup comparison, entries 2025-06-01..2026-01-31 only), DAILY_REPORT_TEST (read-only daily PDF report for session 2026-11-25 only, uploaded as artifact, no email), SPRING_BACKTEST (read-only Spring Ignition scanner backtest over all daily_ohlc symbols + PASL calibration + live watchlist hits only), SPRING_FUNNEL (read-only cumulative Stage 1/Stage 2 attrition funnel over all daily_ohlc symbols, 2021-09..2026-11, total and by year only), SPRING_DIAG (read-only PASL day-by-day indicator and condition table, 2026-09-25..2026-11-30 only)'
+        description: 'Audits to run: CHART_PATTERNS_SANITY (read-only chart-pattern sanity on daily_ohlc only), A (watchlist), B (full market), AB, YTD (2026 year-to-date Phase D audit only), IGNITION_PATTERNS (2026 ignition pattern audit only), BULKOWSKI_PSX (Bulkowski chart-pattern audit on PSX daily_ohlc only), TIGHT_BRACKETS (read-only tight-bracket replay of Bulkowski + Phase D breakouts only), STOPPING_VOLUME (read-only stopping-volume / absorption-in-downtrend audit only), STOP_HUNT_ENTRY (read-only entry-method comparison: Baseline vs limit -3.5% vs sweep & reclaim only), POST_WAR_2025_2026 (read-only post-war setup comparison, entries 2025-06-01..2026-01-31 only), DAILY_REPORT_TEST (read-only daily PDF report for session 2026-11-25 only, uploaded as artifact, no email), SPRING_BACKTEST (read-only Spring Ignition scanner backtest over all daily_ohlc symbols + PASL calibration + live watchlist hits only), SPRING_FUNNEL (read-only cumulative Stage 1/Stage 2 attrition funnel over all daily_ohlc symbols, 2021-09..2026-11, total and by year only), SPRING_DIAG (read-only PASL day-by-day indicator and condition table, 2026-09-25..2026-11-30 only), WINNER_DNA (read-only bottom-up PSX multibagger event study: Tier1/Tier2 winners vs failed breakouts, pattern frequency and lift, discovery-only search of the top 10 combinations, validation 2023-01-01..2026-11-27; writes out/ only)'
         default: 'AB'
       symbols:
         description: 'Optional comma list overriding the Audit A watchlist'
@@ -35,7 +35,7 @@ jobs:
           python-version: '3.12'
       - run: pip install requests pyyaml pandas numpy
       - name: Run multi-year audit
-        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG'
+        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG' && github.event.inputs.audit != 'WINNER_DNA'
         env:
           LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
           LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
@@ -49,7 +49,7 @@ jobs:
           echo "===== BEGIN multiyear_watchlist_breakouts.csv"; cat out/multiyear_watchlist_breakouts.csv; echo "===== END"
           echo "===== BEGIN multiyear_tier_summary.csv"; cat out/multiyear_tier_summary.csv; echo "===== END"
       - name: Run three-pillar backtest
-        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG'
+        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG' && github.event.inputs.audit != 'WINNER_DNA'
         env:
           LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
           LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
@@ -58,7 +58,7 @@ jobs:
           python analysis/three_pillar_backtest.py --out-dir out
           echo "===== BEGIN three_pillar_summary.csv"; cat out/three_pillar_summary.csv; echo "===== END"
       - name: Run forensic mover study
-        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG'
+        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG' && github.event.inputs.audit != 'WINNER_DNA'
         env:
           LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
           LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
@@ -67,7 +67,7 @@ jobs:
           python analysis/forensic_mover_study.py --out-dir out
           echo "===== BEGIN forensic_mover_summary.csv"; cat out/forensic_mover_summary.csv; echo "===== END"
       - name: Run Phase D filter ablation
-        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG'
+        if: github.event.inputs.audit != 'CHART_PATTERNS_SANITY' && github.event.inputs.audit != 'YTD' && github.event.inputs.audit != 'IGNITION_PATTERNS' && github.event.inputs.audit != 'BULKOWSKI_PSX' && github.event.inputs.audit != 'TIGHT_BRACKETS' && github.event.inputs.audit != 'STOPPING_VOLUME' && github.event.inputs.audit != 'STOP_HUNT_ENTRY' && github.event.inputs.audit != 'POST_WAR_2025_2026' && github.event.inputs.audit != 'DAILY_REPORT_TEST' && github.event.inputs.audit != 'SPRING_BACKTEST' && github.event.inputs.audit != 'SPRING_FUNNEL' && github.event.inputs.audit != 'SPRING_DIAG' && github.event.inputs.audit != 'WINNER_DNA'
         env:
           LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
           LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
@@ -174,6 +174,14 @@ jobs:
           PSX_TURSO_USAGE_REPORT: "1"
         run: |
           mkdir -p out && python analysis/spring_diag.py --out-dir out && cat out/pasl_diagnostic.md
+      - name: WINNER_DNA multibagger event study (read-only)
+        if: github.event.inputs.audit == 'WINNER_DNA'
+        env:
+          LIBSQL_URL: ${{ secrets.LIBSQL_URL }}
+          LIBSQL_AUTH_TOKEN: ${{ secrets.LIBSQL_AUTH_TOKEN }}
+          PSX_TURSO_USAGE_REPORT: "1"
+        run: |
+          mkdir -p out && python analysis/psx_winner_events.py --out-dir out && cat out/winner_dna_report.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
