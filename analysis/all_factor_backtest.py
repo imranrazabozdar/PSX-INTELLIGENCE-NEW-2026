@@ -88,7 +88,7 @@ def build(a):
     S = R.event_flags(S, inp.get("meetings"), inp.get("titles"))
     o = R.outcomes(panel, S, kret, leveraged=False)
     cols = ["symbol", "date", "kse_regime", "sector_leading", "h1_gap_and_fade_flag", "h1_close_above_vwap",
-            "mts_chg_1d", "rate_spread_bps", "mfs_chg_5d", "smart_net_3d", "retail_net_3d", "follows_kse"] + \
+            "mts_chg_1d", "mts_chg_3d", "net_flow_ratio", "rate_spread_bps", "mfs_chg_5d", "smart_net_3d", "retail_net_3d", "follows_kse"] + \
            [c for c in panel.columns if c.startswith("om_")]
     o = o.merge(panel[[c for c in cols if c in panel]].drop_duplicates(["symbol", "date"]), on=["symbol", "date"], how="left")
     o = o.merge(S[["cohort", "symbol", "date", "ev_results_7d", "ev_exdate_28d", "ev_inquiry_30d", "ev_catalyst_5d"]],
