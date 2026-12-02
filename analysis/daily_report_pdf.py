@@ -827,12 +827,14 @@ def _premium_rows(conn, session):
             r["tech_follow"] = r["tech_follow"].replace(" - not predictive", "").replace(" breakouts)", ")")
         if r.get("index_link"):
             r["index_link"] = f"{r['index_link']} ({r.get('kse_corr') or 0:+.2f}, b {r.get('beta') or 0:.2f})"
-        for k in ("close", "stop", "target"):
+        for k in ("close", "stop", "target"):            # strings: avoid forced 2-decimal wrapping in narrow columns
             if isinstance(r.get(k), (int, float)):
-                r[k] = round(float(r[k]), 2)
+                v = float(r[k]); r[k] = f"{v:.0f}" if v >= 100 else f"{v:.2f}".rstrip("0").rstrip(".")
         for k in ("day_pct", "risk_pct"):
             if isinstance(r.get(k), (int, float)):
-                r[k] = round(float(r[k]), 1)
+                r[k] = f"{float(r[k]):.1f}"
+        if isinstance(r.get("tech_follow"), str):
+            r["tech_follow"] = r["tech_follow"].replace(" of ", "/").replace("(", "").replace(")", "")
         if isinstance(r.get("detail"), str):
             r["detail"] = (r["detail"].replace("stop >10% away: use -10% stop or skip", "wide stop: use -10%/skip")
                            .replace(", tests ", ", ").replace("support ", "sup "))
@@ -926,7 +928,8 @@ def _mts_check_section(sections, session):
             st = ml.states(ml.fetch_recent(datetime.strptime(session, "%Y-%m-%d").date()), sorted(listed))
             for sym in sorted(listed, key=lambda x: ("✓" not in st.get(x, {}).get("state", ""), x)):
                 v = st.get(sym, {})
-                rows.append(dict(symbol=sym, listed_in=", ".join(listed[sym]), state=v.get("state", "n/a"),
+                state = str(v.get("state", "n/a")).replace("✓", "(good)").replace("⚠", "(caution)")  # PDF font has no symbols
+                rows.append(dict(symbol=sym, listed_in=", ".join(listed[sym]), state=state,
                                  chg_1d_pct=v.get("chg_1d_pct", "-"), chg_3d_pct=v.get("chg_3d_pct", "-"),
                                  rate=v.get("rate", "-"), spread_bps=v.get("spread_bps", "-"), as_of=v.get("as_of", "-")))
     except Exception as e:  # the report must always build
