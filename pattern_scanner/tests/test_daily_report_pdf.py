@@ -693,7 +693,7 @@ def test_premium_sections_build_offline(monkeypatch):
     with tempfile.TemporaryDirectory() as d:
         conn = rpt.ReadOnlyConnection(_support_db(d, True))
         secs = rpt._premium_sections(conn, "2026-11-25")
-        assert [s["title"] for s in secs] == [rpt.PREMIUM_BUY_TITLE, rpt.PREMIUM_EXIT_TITLE]
+        assert [s["title"] for s in secs] == [rpt.PREMIUM_BUY_TITLE, rpt.PREMIUM_EXIT_TITLE, rpt.PREMIUM_FP_TITLE]
         assert all(s["group"] == "Premium Setups" for s in secs)
         b = secs[0]
         assert "Index Link (corr, beta)" in b["columns"] and "Tech Follow" in b["columns"] and "Action" in b["columns"]
@@ -710,7 +710,7 @@ def test_premium_sections_failure_still_returns_tables():
             raise RuntimeError("db down")
     rpt._CTX.clear()
     secs = rpt._premium_sections(Boom(), "2026-11-25")
-    assert len(secs) == 2 and all(s["rows"] == [] for s in secs)
+    assert len(secs) == 3 and all(s["rows"] == [] for s in secs)
 
 
 def test_index_link_column_added_to_pattern_sections(monkeypatch):

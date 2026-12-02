@@ -83,13 +83,46 @@ def chase_features(g):
     prior_peak = v[-6:-1].max() / pre_med if pre_med and pre_med == pre_med and pre_med > 0 else np.nan
     locked = ret >= 0.09 and (h[-1] - l[-1]) / c[-1] < 0.003
     second = ret >= 0.09 and prev >= 0.075
+    ret5 = c[-1] / c[-6] - 1 if len(c) > 5 else 0.0
+    hot = ret5 >= 0.20 and ret >= 0.075          # QUICE-type hot run: 14d win 41-44%, median ~-5% (bgl_quice_forensic.py)
     why = []
+    if hot: why.append(f"hot run +{ret5*100:.0f}% in 5d")
     if locked: why.append("locked upper circuit")
     elif second: why.append("2nd circuit in a row")
     elif ret >= 0.05: why.append(f"day +{ret*100:.1f}%")
     if rvol == rvol and rvol >= 5: why.append(f"volume {rvol:.1f}x")
     return dict(ret=float(ret), rvol=float(rvol), prior_peak=float(prior_peak) if prior_peak == prior_peak else float("nan"),
-                chase=bool(why), why=("chase: " + ", ".join(why)) if why else "")
+                hot=bool(hot), ret5=float(ret5), chase=bool(why), why=("chase: " + ", ".join(why)) if why else "")
+
+
+def footprint_alerts(by):
+    """Day-footprint alerts over the liquid universe (research 2026-12-02: bgl_quice_forensic.py, 5-min bars 2024-26).
+    QUIET ABSORPTION  tight 20d base (<=10%), day +1..+5%, volume >= 3x, close in top 20% of range -> 14d win 58-67%.
+    HOT RUN / EXHAUSTION  +20% in 5d and day >= +7.5% -> next day often up, but 14d win 41-44%, median ~-5%.
+    CIRCUIT DAY  day >= +9.5% -> next morning: buying at 10:00 closed higher only ~30%; a 8x+ morning surge was the
+    worst case (14d win 37-48%). Do not chase the open."""
+    rows = []
+    for s, g in by.items():
+        if len(g) < 30: continue
+        c, h, l, v = g.close.values, g.high.values, g.low.values, g.volume.values
+        ret = c[-1] / c[-2] - 1; ret5 = c[-1] / c[-6] - 1
+        med = np.median(v[-21:-1]); rv = v[-1] / med if med > 0 else np.nan
+        base = h[-21:-1].max() / l[-21:-1].min() - 1
+        cl = (c[-1] - l[-1]) / (h[-1] - l[-1]) if h[-1] > l[-1] else 1.0
+        common = dict(symbol=s, close=float(c[-1]), day_pct=round(ret * 100, 1), ret5_pct=round(ret5 * 100, 1),
+                      rvol=round(float(rv), 1) if rv == rv else np.nan)
+        if base <= 0.10 and 0.01 <= ret <= 0.05 and rv >= 3 and cl >= 0.8:
+            rows.append(dict(common, alert="QUIET ABSORPTION", action="WATCH / BUY idea (14d win 58-67%)",
+                             detail=f"base {base*100:.0f}%, close in top {100-cl*100:.0f}% of range"))
+        if ret5 >= 0.20 and ret >= 0.075:
+            rows.append(dict(common, alert="HOT RUN / EXHAUSTION", action="AVOID chasing (14d median ~-5%)",
+                             detail="next day often up, then fades (QUICE 2-Dec-2026)"))
+        elif ret >= 0.095:
+            rows.append(dict(common, alert="CIRCUIT DAY", action="Do not buy next open / 10:00",
+                             detail="big next-morning volume = sellers exiting (trap)"))
+    F = pd.DataFrame(rows, columns=["symbol", "close", "day_pct", "ret5_pct", "rvol", "alert", "action", "detail"])
+    order = {"QUIET ABSORPTION": 0, "HOT RUN / EXHAUSTION": 1, "CIRCUIT DAY": 2}
+    return F.sort_values(["alert", "rvol"], key=lambda x: x.map(order) if x.name == "alert" else -x).reset_index(drop=True)
 
 
 def _scanner_hits(daily_by_sym, kse, sessions):
@@ -113,7 +146,7 @@ def _scanner_hits(daily_by_sym, kse, sessions):
 def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanners=True):
     """daily: symbol,date,open,high,low,close,volume. kse: Series(close, DatetimeIndex) of KSE-100.
     meetings: SCS board meetings (symbol, meeting_date, ex_date, dividend, bonus, right). titles: symbol,date,title.
-    Returns dict with 'session','regime','breadth','relief','buy','watch','exit' (DataFrames)."""
+    Returns dict with 'session','regime','breadth','relief','buy','watch','exit','footprint' (DataFrames)."""
     d = daily.copy(); d["date"] = pd.to_datetime(d["date"])
     for c in ("open", "high", "low", "close", "volume"): d[c] = pd.to_numeric(d[c], errors="coerce")
     d = d.dropna(subset=["close"]).sort_values(["symbol", "date"])
@@ -153,7 +186,7 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
         # action priority (research 2026-12-02): SKIP wide stop > WAIT chase > WATCH weak support > WAIT filters > BUY
         if risk < -10.5:                         # default -10% stop (rounded) must not trigger
             action = "SKIP (stop >10% away)"
-        elif cf["chase"] and not strategy.startswith("P1"):
+        elif cf["chase"] and (cf["hot"] or not strategy.startswith("P1")):   # P1 exempt unless a hot run
             action = "WAIT (chase risk)"
         elif strategy.startswith("P4") and support_tfs is not None and "1d" not in str(support_tfs):
             action = "WATCH (1h/4h support: ~40% win)"
@@ -208,7 +241,7 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
                     kse, rets)
     B, watch, X = (attach_profile(t, prof) for t in (B, watch, X))
     return dict(session=session.date().isoformat(), regime=regime, breadth=float(adv.iloc[-1]) if len(adv) else np.nan,
-                relief=relief, buy=B, watch=watch, exit=X)
+                relief=relief, buy=B, watch=watch, exit=X, footprint=footprint_alerts(by))
 
 
 def profiles(by, kse, rets=None, window=250):

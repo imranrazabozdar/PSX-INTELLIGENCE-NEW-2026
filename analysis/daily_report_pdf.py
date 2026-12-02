@@ -808,6 +808,16 @@ PREMIUM_EXIT_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Alerts",
                         ("Index Link (corr, beta)", ["index_link"]), ("Action", ["action"])]
 
 
+PREMIUM_FP_TITLE = "Day-footprint alerts (quiet absorption / hot run / circuit day)"
+PREMIUM_FP_NOTE = ("Research 2026-12-02 (5-min bars 2024-26, all stocks). QUIET ABSORPTION = tight 20d base <=10%, day +1..+5%, "
+                   "volume >=3x, close near high: 14d win 58-67% (small sample). HOT RUN = +20% in 5 days and day >= +7.5%: "
+                   "next day often up, 14d win 41-44%, median ~-5% (QUICE). CIRCUIT DAY = day >= +9.5%: buying the next "
+                   "open/10:00 closed higher only ~30%; a big next-morning volume surge is usually sellers exiting.")
+PREMIUM_FP_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Day %", ["day_pct"]), ("5d %", ["ret5_pct"]),
+                      ("Vol x", ["rvol"]), ("Alert", ["alert"]), ("Action", ["action"]), ("Detail", ["detail"])]
+_FP = {}
+
+
 def _premium_rows(conn, session):
     from analysis import premium_setups as ps
     if session not in _CTX:
@@ -818,6 +828,8 @@ def _premium_rows(conn, session):
     out = ps.compute(df, kse, None, None, hourly, run_scanners=os.environ.get("PREMIUM_SCANNERS") == "1")
     buy = out["buy"].to_dict("records") if len(out["buy"]) else []
     ex = out["exit"].to_dict("records") if len(out["exit"]) else []
+    fp = out.get("footprint")
+    _FP[session] = fp.to_dict("records") if fp is not None and len(fp) else []
     flags, bear = _support_noise({r["symbol"] for r in buy}, session, kse, network)
     short = {"P1 Squeeze breakout": "P1 Squeeze", "P2 Wyckoff READY + Phase D PRIME": "P2 Wyckoff+PhaseD",
              "P3 Relief day": "P3 Relief", "P4 Support -> EMA50 reclaim": "P4 Reclaim",
@@ -863,7 +875,10 @@ def _premium_sections(conn, session):
     x = _section(PREMIUM_GROUP, "Exit alerts", PREMIUM_EXIT_TITLE, ex, "analysis.premium_setups.compute (repo scanners)",
                  note=PREMIUM_EXIT_NOTE, date=session, spec=PREMIUM_EXIT_COLUMNS,
                  empty=msg or f"No exit / avoid alert in the last 3 sessions to {session}.")
-    return [b, x]
+    f = _section(PREMIUM_GROUP, "Footprint alerts", PREMIUM_FP_TITLE, _FP.get(session, []),
+                 "analysis.premium_setups.footprint_alerts (daily_ohlc)", note=PREMIUM_FP_NOTE, date=session,
+                 spec=PREMIUM_FP_COLUMNS, empty=msg or f"No footprint alert for {session}.")
+    return [b, x, f]
 
 
 LINK_GROUPS = ("Chart Patterns", "Patterns", "Breakouts")

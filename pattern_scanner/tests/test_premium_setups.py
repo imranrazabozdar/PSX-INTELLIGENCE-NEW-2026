@@ -106,3 +106,28 @@ def test_chase_and_wide_stop_rules():
     g = _synthetic(); g = g[g.symbol == "AAA"].reset_index(drop=True)
     cf = PS.chase_features(g)
     assert cf["chase"] and "day +" in cf["why"]
+
+
+def _bars(closes, vols, rng=0.01):
+    d = pd.bdate_range("2025-01-01", periods=len(closes))
+    return pd.DataFrame({"date": d, "open": closes, "high": [c * (1 + rng) for c in closes],
+                         "low": [c * (1 - rng) for c in closes], "close": closes, "volume": vols})
+
+
+def test_hot_run_removes_p1_exemption_and_flags():
+    c = [10.0] * 40 + [10.5, 11.0, 11.5, 12.0, 13.2]       # +32% in 5d, last day +10%
+    g = _bars(c, [1e6] * 45)
+    cf = PS.chase_features(g)
+    assert cf["hot"] and "hot run" in cf["why"]
+    F = PS.footprint_alerts({"HOT": g})
+    assert F.alert.iloc[0] == "HOT RUN / EXHAUSTION"
+
+
+def test_quiet_absorption_and_circuit_alerts():
+    c = [10.0 + 0.05 * (i % 3) for i in range(40)] + [10.3]  # tight base, +3% day
+    g = _bars(c, [1e5] * 40 + [5e5], rng=0.002)
+    g.loc[g.index[-1], ["high", "low"]] = [10.31, 10.0]       # close near the high
+    c2 = [10.0] * 40 + [11.0]                                 # +10% circuit day, no hot run
+    F = PS.footprint_alerts({"QA": g, "CIR": _bars(c2, [1e6] * 41)})
+    assert set(F.alert) == {"QUIET ABSORPTION", "CIRCUIT DAY"}
+    assert F.alert.iloc[0] == "QUIET ABSORPTION"
