@@ -271,6 +271,15 @@ def render_tab(company_names=None):
                          use_container_width=True, hide_index=True)
         except Exception as e:
             st.warning(f"MTS check unavailable: {type(e).__name__}: {e}")
+    st.subheader("Day-footprint alerts")
+    f = out.get("footprint")
+    if f is not None and len(f):
+        st.dataframe(f, use_container_width=True, hide_index=True)
+        st.caption("QUIET ABSORPTION: tight base + 3x volume + close near high (14d win 58-67%). HOT RUN: +20% in 5d and "
+                   "day >= +7.5% (14d median ~-5%, avoid chasing). CIRCUIT DAY: don't buy the next open/10:00 - a big "
+                   "morning volume surge after a circuit is usually sellers exiting.")
+    else:
+        st.info("No footprint alerts this session.")
     st.subheader("Exit / avoid alerts")
     e = out["exit"]
     st.dataframe(named(e), use_container_width=True, hide_index=True) if len(e) else st.info("No exit alerts in the last 3 sessions.")
