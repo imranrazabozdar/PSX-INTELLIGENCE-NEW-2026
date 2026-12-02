@@ -791,15 +791,17 @@ PREMIUM_GROUP = "Premium Setups"
 PREMIUM_BUY_TITLE = "Premium buy candidates (research-validated strategies)"
 PREMIUM_EXIT_TITLE = "Premium exit / avoid alerts"
 PREMIUM_BUY_NOTE = ("P1 Squeeze breakout 67% win, +7.0%/trade (2025-26) | P2 Wyckoff 1.0 READY + Phase D A+ PRIME 57% win, "
-                    "+3.6-4.1% | P3 Relief day 73% win, +8.1% | P4 Support -> EMA50 reclaim 54%, +2.4% (20d breakout 52%, "
-                    "+2.2%) | P5 Inside-day continuation 47%, +3.6%. WAIT = KSE-100 BEAR, results meeting <=7d or ex-date "
-                    "<=28d. Plan: entry next open (skip locked upper circuit), stop -10% (P4: support -1%), target +20%, "
+                    "+3.6-4.1% | P3 Relief day 73% win, +8.1% | P4 Reclaim on DAILY support 59%, +3.5% (1h/4h-only support "
+                    "~40% = WATCH) | P5 Inside-day continuation 47%, +3.6%. SKIP = stop >10% away. WAIT (chase) = signal day "
+                    ">= +5%, locked upper circuit, 2nd circuit in a row or volume >= 5x (39% win vs 49% in Jul-2025+; P1 exempt). "
+                    "WAIT (filter) = KSE-100 BEAR, results meeting <=7d or ex-date <=28d. Vol / Prior = signal-day volume vs "
+                    "20-day median / prior-5-day peak. Plan: entry next open (skip locked upper circuit), stop -10% (P4: support -1%), target +20%, "
                     "max 20 sessions. Index link: FOLLOWS KSE corr>=0.6, AGAINST KSE up on >=35% of KSE -1% days, "
                     "INDEPENDENT corr<0.25, else PARTIAL. Tech follow is informational only (did not persist).")
 PREMIUM_EXIT_NOTE = ("Bearish Engulfing / Bearish Expansion Breakdown / MACD+EMA200 Bearish / Evening Star in the last 3 "
                      "sessions: the stock lagged the KSE-100 in 58-72% of cases by -1.4 to -3.6% over 20 days.")
 PREMIUM_BUY_COLUMNS = [("Strategy", ["strategy"]), ("Symbol", ["symbol"]), ("Close", ["close"]), ("Day %", ["day_pct"]),
-                       ("Stop", ["stop"]), ("Risk %", ["risk_pct"]), ("Target", ["target"]),
+                       ("Stop", ["stop"]), ("Risk %", ["risk_pct"]), ("Target", ["target"]), ("Vol / Prior", ["vol"]),
                        ("Index Link (corr, beta)", ["index_link"]), ("Tech Follow", ["tech_follow"]),
                        ("Action", ["action"]), ("Flags / Detail", ["detail"])]
 PREMIUM_EXIT_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Alerts", ["alerts"]), ("Last Date", ["last_date"]),
@@ -840,9 +842,11 @@ def _premium_rows(conn, session):
                            .replace(", tests ", ", ").replace("support ", "sup "))
     for r in buy:
         f = [x for x in (flags.get(r["symbol"], ""), "KSE-100 BEAR" if bear else "") if x]
-        r["flags"] = "; ".join(f)
-        r["action"] = "WAIT (filter)" if f else "BUY candidate"
-        if f:
+        base = r.get("flags") or ""                                   # engine flags (e.g. chase reason)
+        r["flags"] = "; ".join(x for x in [base] + f if x)
+        if f and str(r.get("action", "")).startswith("BUY"):        # never upgrade SKIP / WAIT (chase) / WATCH
+            r["action"] = "WAIT (filter)"
+        if r["flags"]:
             r["detail"] = "; ".join(x for x in (r["flags"], r.get("detail") or "") if x)
     return buy, ex
 
