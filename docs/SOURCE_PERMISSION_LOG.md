@@ -135,3 +135,11 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Where:** `psx-data-capture` DB, single table `research_archive` (gzip'd CSV in <=900 KB BLOB chunks, sha256-checked). Tool: `analysis/research_archive.py save|load|list`.
 - **Datasets (~13.5 MB total):** prices_daily_5y (SCS), indices_daily_5y (SCS), scs_board_meetings (SCS), prices_hourly_2y (SCS), investify_announcement_index (Investify sitemap: URL/ticker/date facts only), brent_daily (FRED). Investify titles to follow once collection completes (facts only: URL, ticker, date, title).
 - **Note:** this converts the Investify research-only collection into stored data at the owner's explicit request; no Investify summaries/sentiment are stored.
+
+## 2026-12-02 — NCCPL leverage & FIPI/LIPI history via KHistocks + SCS (RESEARCH ONLY)
+
+- **Approval:** owner, in-session 2026-12-02 (chose "KHistocks + SCS" after being told NCCPL is blocked).
+- **NCCPL not accessed:** nccpl.com.pk/en/market-information returns HTTP 403 behind a Cloudflare bot challenge and robots.txt disallows AI crawlers; markets.brecorder.com (FIPI) is also Cloudflare-challenged. Neither is bypassed.
+- **Sources used:** KHistocks `POST /ajax/mts_rates` and `/ajax/mfs_rates` (month per request; robots.txt has no restriction), SCSTrade `POST /FIPILIPI.aspx/loadfipisector` (+ optional `loadfipi`/`loadlipi`), one day per request. KHistocks `ajax/fipi_sectors` was not used (302 without a browser session; Referer not spoofed).
+- **Conditions:** honest UA, no spoofed headers, single-threaded, random 1.5-3.0 s delay, 3 attempts with backoff, stop on 401/403/429/503 or challenge page. Script: `scripts/fetch_nccpl_research_data.py`.
+- **Storage:** raw CSVs under `data/nccpl/` (git-ignored); research outputs only. Not available: VAR margins, Top-15 financees/financiers, NCCPL Force Release report.

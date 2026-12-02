@@ -59,3 +59,7 @@ backend/tools/cloudflared.exe
 # Document vault (binary source documents; never committed)
 psx_document_vault/
 out/
+
+# NCCPL research downloads (raw, regenerable via scripts/fetch_nccpl_research_data.py)
+data/nccpl/
+data/backtest_results/nccpl_trade_level_events.csv
