@@ -47,7 +47,7 @@ def test_bear_regime_forces_wait():
     k = pd.Series(np.linspace(200, 100, 260), index=pd.bdate_range("2025-01-01", periods=260))
     out = PS.compute(_synthetic(), kse=k, run_scanners=False)
     assert out["regime"] == "BEAR"
-    assert (out["buy"].action == "WAIT (filter)").all()
+    assert not out["buy"].action.str.startswith("BUY").any()     # bear regime: nothing is a BUY
 
 
 def test_apply_flags_results_meeting():
@@ -56,7 +56,7 @@ def test_apply_flags_results_meeting():
     mt = pd.DataFrame([dict(symbol="AAA", meeting_date=sess + pd.Timedelta(days=3), ex_date=None,
                             dividend=None, bonus=None, right=None)])
     got = PU.apply_flags(out, mt)
-    r = got["buy"][got["buy"].symbol == "AAA"].iloc[0]
+    r = got["buy"][(got["buy"].symbol == "AAA") & got["buy"].strategy.str.startswith("P1")].iloc[0]
     assert "results meeting" in r["flags"] and r["action"] == "WAIT (filter)"
 
 
@@ -95,3 +95,14 @@ def test_add_mts_state_column():
     out = PU.add_mts_state(d, m)
     assert list(out.columns) == ["symbol", "mts_state", "close"]
     assert "FLAT/SHRINKING" in out.mts_state.iloc[0] and out.mts_state.iloc[1] == "NO MTS BOOK"
+
+
+def test_chase_and_wide_stop_rules():
+    out = PS.compute(_synthetic(), kse=None, run_scanners=False)
+    b = out["buy"]
+    p4 = b[b.strategy.str.startswith("P4")]
+    assert len(p4) and not p4.action.str.startswith("BUY").any()      # +8% signal day / wide stop -> not BUY
+    assert b[b.strategy.str.startswith("P1")].action.iloc[0] == "BUY candidate"   # squeeze exempt from chase
+    g = _synthetic(); g = g[g.symbol == "AAA"].reset_index(drop=True)
+    cf = PS.chase_features(g)
+    assert cf["chase"] and "day +" in cf["why"]

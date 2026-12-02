@@ -62,8 +62,9 @@ def apply_flags(out, meetings):
         m[c] = pd.to_datetime(m[c], errors="coerce")
     sess = pd.Timestamp(out["session"])
     b = b.copy()
-    b["flags"] = [PS._flags(s, sess, m, None, out["regime"]) for s in b.symbol]
-    b["action"] = ["WAIT (filter)" if f else "BUY candidate" for f in b["flags"]]
+    newf = [PS._flags(s, sess, m, None, out["regime"]) for s in b.symbol]
+    b["flags"] = ["; ".join(x for x in (old or "", nf) if x) for old, nf in zip(b.get("flags", [""] * len(b)), newf)]
+    b["action"] = ["WAIT (filter)" if (nf and str(a).startswith("BUY")) else a for a, nf in zip(b["action"], newf)]
     out = dict(out); out["buy"] = b
     return out
 

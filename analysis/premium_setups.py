@@ -34,8 +34,8 @@ STATS = {
     "P1 Squeeze breakout": "67% win, +7.0%/trade (2025-26)",
     "P2 Wyckoff READY + Phase D PRIME": "57% win, +3.6-4.1%/trade out-of-sample",
     "P3 Relief day": "73% win, +8.1%/trade (5y)",
-    "P4 Support -> EMA50 reclaim": "54% win, +2.4%/trade (regime-dependent)",
-    "P4 Support -> 20d breakout": "52% win, +2.2%/trade with support stop",
+    "P4 Support -> EMA50 reclaim": "daily-chart support: 59% win, +3.5%/trade; 1h/4h-only support: ~40% win (WATCH)",
+    "P4 Support -> 20d breakout": "52% win, +2.2%/trade with support stop (calm day only)",
     "P5 Inside-day continuation": "47% win, +3.6%/trade (2025-26)",
 }
 MIN_TURNOVER = 5e5
@@ -68,6 +68,28 @@ def _flags(sym, session, meetings, titles, regime):
         if len(q): out.append("PSX inquiry <30d")
     if regime == "BEAR": out.append("KSE-100 BEAR")
     return "; ".join(out)
+
+
+def chase_features(g):
+    """Signal-day chase check (analysis/intraday_footprint_test.py, 2026-12-02): day >= +5%, locked upper circuit,
+    2nd circuit in a row, or signal-day volume >= 5x its 20-day median. In Jul-2025..Nov-2026 such signals won 39%
+    (median -2.7%) vs 49% (-0.3%) otherwise, across almost every scanner family."""
+    c, o, h, l, v = g.close.values, g.open.values, g.high.values, g.low.values, g.volume.values
+    ret = c[-1] / c[-2] - 1 if len(c) > 1 else 0.0
+    prev = c[-2] / c[-3] - 1 if len(c) > 2 else 0.0
+    med = np.median(v[-21:-1]) if len(v) > 21 else np.nan
+    rvol = v[-1] / med if med and med == med and med > 0 else np.nan
+    pre_med = np.median(v[-26:-6]) if len(v) > 26 else np.nan
+    prior_peak = v[-6:-1].max() / pre_med if pre_med and pre_med == pre_med and pre_med > 0 else np.nan
+    locked = ret >= 0.09 and (h[-1] - l[-1]) / c[-1] < 0.003
+    second = ret >= 0.09 and prev >= 0.075
+    why = []
+    if locked: why.append("locked upper circuit")
+    elif second: why.append("2nd circuit in a row")
+    elif ret >= 0.05: why.append(f"day +{ret*100:.1f}%")
+    if rvol == rvol and rvol >= 5: why.append(f"volume {rvol:.1f}x")
+    return dict(ret=float(ret), rvol=float(rvol), prior_peak=float(prior_peak) if prior_peak == prior_peak else float("nan"),
+                chase=bool(why), why=("chase: " + ", ".join(why)) if why else "")
 
 
 def _scanner_hits(daily_by_sym, kse, sessions):
@@ -122,14 +144,28 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
         sec_r = pd.Series(r20).groupby(pd.Series({s: sec.get(s) for s in r20})).median()
         sec_lag = {s: bool(sec.get(s) in sec_r and sec_r[sec.get(s)] - k20 <= -0.03) for s in r20}
     buy = []
-    def add(strategy, s, extra=None, stop=None):
+    def add(strategy, s, extra=None, stop=None, support_tfs=None):
         g = by[s]; c = float(g.close.iloc[-1])
         fl = _flags(s, session, meetings, titles, regime)
         stp = stop if stop is not None else round(c * 0.90, 2)
-        buy.append(dict(strategy=strategy, symbol=s, close=c, day_pct=round(float(sig[s].ret1) * 100, 1),
-                        stop=stp, risk_pct=round((stp / c - 1) * 100, 1), target=round(c * 1.20, 2),
-                        evidence=STATS.get(strategy, ""), flags=fl, action="WAIT (filter)" if fl else "BUY candidate",
-                        detail=extra or ""))
+        risk = (stp / c - 1) * 100
+        cf = chase_features(g)
+        # action priority (research 2026-12-02): SKIP wide stop > WAIT chase > WATCH weak support > WAIT filters > BUY
+        if risk < -10.5:                         # default -10% stop (rounded) must not trigger
+            action = "SKIP (stop >10% away)"
+        elif cf["chase"] and not strategy.startswith("P1"):
+            action = "WAIT (chase risk)"
+        elif strategy.startswith("P4") and support_tfs is not None and "1d" not in str(support_tfs):
+            action = "WATCH (1h/4h support: ~40% win)"
+        elif fl:
+            action = "WAIT (filter)"
+        else:
+            action = "BUY candidate"
+        buy.append(dict(strategy=strategy, symbol=s, close=c, day_pct=round(cf["ret"] * 100, 1),
+                        stop=stp, risk_pct=round(risk, 1), target=round(c * 1.20, 2),
+                        vol=f"{cf['rvol']:.1f}x / {cf['prior_peak']:.1f}x" if cf["rvol"] == cf["rvol"] else "-",
+                        evidence=STATS.get(strategy, ""), flags="; ".join(x for x in (fl, cf["why"]) if x),
+                        action=action, detail=extra or ""))
     for s, r in sig.items():
         if r.atr_contracting and r.brk_hi40 and r.big_up_day: add("P1 Squeeze breakout", s)
         if r.higher_low and r.big_up_day and r.inside_day and sec_lag.get(s, False): add("P5 Inside-day continuation", s, "sector lagging KSE")
@@ -156,7 +192,7 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
     for r in s2:
         add("P4 Support -> EMA50 reclaim" if r["trigger"] == "RECLAIM_1D" else "P4 Support -> 20d breakout", r["symbol"],
             f"support {r['support_low']} ({r['support_tfs']}, tests {r['support_tests']}) {r.get('note', '')}".strip(),
-            stop=r["stop"])
+            stop=r["stop"], support_tfs=r.get("support_tfs"))
     watch = pd.DataFrame(s1)
     if len(watch):
         watch["action"] = "WATCH - buy only on daily close above EMA50"
@@ -164,7 +200,8 @@ def compute(daily, kse=None, meetings=None, titles=None, hourly=None, run_scanne
     B = pd.DataFrame(buy)
     if len(B):
         B["rank"] = B.strategy.map({k: i for i, k in enumerate(order)})
-        B = B.sort_values(["action", "rank", "risk_pct"], ascending=[True, True, False]).drop(columns="rank")
+        B["arank"] = B.action.map(lambda a: 0 if a.startswith("BUY") else 1 if a.startswith("WATCH") else 2 if a.startswith("WAIT") else 3)
+        B = B.sort_values(["arank", "rank", "risk_pct"], ascending=[True, True, False]).drop(columns=["rank", "arank"])
         B = B.drop_duplicates(["strategy", "symbol"]).reset_index(drop=True)
     X = pd.DataFrame(exit_rows)
     prof = profiles({s: by[s] for s in set(B.get("symbol", [])) | set(watch.get("symbol", [])) | set(X.get("symbol", []))},
