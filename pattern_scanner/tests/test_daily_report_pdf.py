@@ -728,3 +728,31 @@ def test_index_link_column_added_to_pattern_sections(monkeypatch):
         assert "Index Link" in secs[0]["rows"][0]
         assert "Index Link" not in secs[1]["columns"]          # only Chart Patterns / Patterns / Breakouts
     rpt._CTX.clear()
+
+
+# ---- MTS leverage check ----------------------------------------------------------------------
+def test_mts_check_section_offline_and_stubbed(monkeypatch):
+    buy = rpt._section(rpt.PREMIUM_GROUP, "Buy candidates", rpt.PREMIUM_BUY_TITLE, [{"symbol": "AAA"}, {"symbol": "BBB"}],
+                       "src", spec=[("Symbol", ["symbol"])])
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    s = rpt._mts_check_section([buy], "2026-11-25")
+    assert s["rows"] == [] and "network disabled" in s["empty_text"]
+    monkeypatch.setenv("SUPPORT_SETUPS_NETWORK", "1")
+    from analysis import mts_leverage as ml
+    monkeypatch.setattr(ml, "fetch_recent", lambda *a, **k: "stub")
+    monkeypatch.setattr(ml, "states", lambda m, syms: {"AAA": {"state": "FLAT/SHRINKING ✓", "as_of": "2026-11-25"},
+                                                         "BBB": {"state": "NO MTS BOOK"}})
+    s = rpt._mts_check_section([buy], "2026-11-25")
+    assert [r["Symbol"] for r in s["rows"]] == ["AAA", "BBB"]          # helpers (✓) listed first
+    assert s["rows"][0]["Listed In"] == "Premium buy" and "MTS State" in s["columns"]
+
+
+def test_mts_states_logic():
+    import pandas as pd
+    from analysis import mts_leverage as ml
+    d = pd.DataFrame({"symbol": ["X"] * 5 + ["Y"] * 5,
+                      "date": list(pd.bdate_range("2026-11-02", periods=5)) * 2,
+                      "net_open": [100, 101, 102, 103, 98, 100, 101, 102, 103, 110],
+                      "new_vol": [5] * 10, "release_vol": [5] * 10, "rate": [13.0] * 10})
+    st = ml.states(d, ["X", "Y", "Z"])
+    assert "FLAT/SHRINKING" in st["X"]["state"] and "JUMP" in st["Y"]["state"] and st["Z"]["state"] == "NO MTS BOOK"

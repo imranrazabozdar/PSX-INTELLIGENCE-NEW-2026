@@ -887,6 +887,54 @@ def _add_index_links(conn, session, sections):
             r["Index Link"] = f"{v[0]} ({v[1]:+.2f})" if v else ""
 
 
+MTS_CHECK_TITLE = "MTS leverage check - hot / favourite / premium stocks"
+MTS_CHECK_NOTE = ("NCCPL MTS state per shortlisted stock (latest published session). FLAT/SHRINKING = validated helper "
+                  "(noise-removed 2024-26: 21 robust combos vs 5 by chance; Wyckoff 1.0 READY 57% win, +1.5% median vs -0.1%). "
+                  "FRESH CHEAP = new buying at a normal rate (small helper). JUMP (open MTS +5% in a day) and EXPENSIVE "
+                  "(rate >= +300 bps over median) = caution. NO MTS BOOK = not MTS-financed. Information only: check "
+                  "announcements, results and ex-dates before any entry.")
+MTS_CHECK_COLUMNS = [("Symbol", ["symbol"]), ("Listed In", ["listed_in"]), ("MTS State", ["state"]),
+                     ("1d", ["chg_1d_pct"]), ("3d", ["chg_3d_pct"]), ("Rate %", ["rate"]), ("Spread bps", ["spread_bps"]),
+                     ("As Of", ["as_of"])]
+
+
+def _mts_check_section(sections, session):
+    """MTS state for every stock in Hot Bullish Favourites, Premium buy candidates and Support Setup 2."""
+    rows, msg = [], None
+    try:
+        listed = {}
+        try:
+            for r in page1_summary(sections, session).get("hot", []):
+                s = str(r.get("Symbol") or "").upper()
+                if s:
+                    listed.setdefault(s, []).append("Hot favourite")
+        except Exception:
+            pass
+        for s in sections:
+            if s.get("title") in (PREMIUM_BUY_TITLE, SUPPORT2_TITLE):
+                tag = "Premium buy" if s["title"] == PREMIUM_BUY_TITLE else "Support buy"
+                for r in s.get("rows", []):
+                    sym = str(r.get("Symbol") or "").upper()
+                    if sym and tag not in listed.get(sym, []):
+                        listed.setdefault(sym, []).append(tag)
+        if not listed:
+            msg = f"No hot / favourite / premium stocks to check for {session}."
+        elif os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
+            msg = "MTS check skipped (network disabled)."
+        else:
+            from analysis import mts_leverage as ml
+            st = ml.states(ml.fetch_recent(datetime.strptime(session, "%Y-%m-%d").date()), sorted(listed))
+            for sym in sorted(listed, key=lambda x: ("✓" not in st.get(x, {}).get("state", ""), x)):
+                v = st.get(sym, {})
+                rows.append(dict(symbol=sym, listed_in=", ".join(listed[sym]), state=v.get("state", "n/a"),
+                                 chg_1d_pct=v.get("chg_1d_pct", "-"), chg_3d_pct=v.get("chg_3d_pct", "-"),
+                                 rate=v.get("rate", "-"), spread_bps=v.get("spread_bps", "-"), as_of=v.get("as_of", "-")))
+    except Exception as e:  # the report must always build
+        rows, msg = [], f"unavailable: {type(e).__name__}: {e}"
+    return _section(PREMIUM_GROUP, "MTS leverage check", MTS_CHECK_TITLE, rows, "analysis.mts_leverage (KHistocks NCCPL MTS)",
+                    note=MTS_CHECK_NOTE, date=session, spec=MTS_CHECK_COLUMNS, empty=msg or f"No rows for {session}.")
+
+
 def load_company_names():
     """{SYMBOL: official name} from the PSX symbol directory the app uses. Empty on any failure:
     the Company column then stays blank rather than guessing."""
@@ -961,6 +1009,7 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
     sections.extend(_support_sections(conn, session))
     sections.extend(_premium_sections(conn, session))
     _add_index_links(conn, session, sections)
+    sections.append(_mts_check_section(sections, session))
 
     # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))
