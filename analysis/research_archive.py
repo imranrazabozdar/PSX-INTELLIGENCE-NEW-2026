@@ -61,7 +61,8 @@ def load(dataset, out):
     rows = res[0]["response"]["result"]["rows"]
     if not rows:
         sys.exit(f"no dataset {dataset}")
-    raw = b"".join(base64.b64decode(r[3]["base64"]) for r in rows)
+    pad = lambda s: s + "=" * (-len(s) % 4)   # Turso may return unpadded base64
+    raw = b"".join(base64.b64decode(pad(r[3]["base64"])) for r in rows)
     if len(rows) != int(rows[0][1]["value"]) or hashlib.sha256(raw).hexdigest() != rows[0][2]["value"]:
         sys.exit("chunk count or checksum mismatch")
     open(out, "wb").write(raw)
