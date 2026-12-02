@@ -20,40 +20,43 @@ Signals: app scanners (BULL) + own setups; 12,280 trades (2024: 3,574, 2025-26: 
 | sector_smart_selling_3d | 6076 | 47% / 45% | -0.7% / -1.0% | -0.5% | +0.6% | no stable effect |
 | sector_retail_buying_3d | 6375 | 47% / 45% | -0.7% / -0.9% | -0.4% | +0.5% | no stable effect |
 | follows_kse | 2286 | 49% / 45% | -0.1% / -1.0% | -0.1% | +1.6% | no stable effect |
+| offmkt_companies_selling | 2205 | 47% / 46% | -0.6% / -0.9% | -0.2% | -2.1% | no stable effect |
+| offmkt_broker_selling | 2423 | 43% / 46% | -1.4% / -0.7% | -0.4% | -2.5% | no stable effect |
+| offmkt_gross_spike | 1114 | 50% / 45% | -0.1% / -0.9% | +1.5% | -2.3% | no stable effect |
 
 ## 2. Filter stack chosen on 2024 only (greedy), then scored once on 2025-26
 
 | Step (2024 training) | Trades kept | 14d median |
 |---|---|---|
 | (none) | 3574 | +0.0% |
-| +skip sector_smart_selling_3d | 1949 | +0.3% |
+| +skip offmkt_broker_selling | 1938 | +0.3% |
 
-**Chosen stack:** skip sector_smart_selling_3d
+**Chosen stack:** skip offmkt_broker_selling
 
 | 2025-26 (unseen) | Trades | Win | Median | Mean |
 |---|---|---|---|---|
 | All signals | 8481 | 44% | -1.2% | +0.5% |
-| With chosen stack | 4030 | 42% | -1.5% | +0.2% |
+| With chosen stack | 7694 | 45% | -1.0% | +0.9% |
 
 ## 3. Per signal family, 2025-26 raw vs with the stack
 
 | Family | Raw n / win / median | Filtered n / win / median | 2024 raw median |
 |---|---|---|---|
-| Wyckoff 2.0 POTENTIAL BREAKOUT | 89 / 56% / +0.6% | 49 / 53% / +0.2% | +0.6% |
-| Morning Star | 192 / 47% / -0.4% | 82 / 51% / +0.1% | +1.2% |
-| Bullish Expansion Confirmed Breakout | 509 / 45% / -0.8% | 278 / 47% / -0.6% | +0.5% |
-| Wyckoff 1.0 READY | 1280 / 48% / -0.5% | 604 / 44% / -0.9% | +0.4% |
-| Bulkowski HIGH_TIGHT_FLAG_PSX | 32 / 38% / -1.9% | 22 / 36% / -1.2% | +3.4% |
-| MACD+EMA200 Bullish BUY | 460 / 46% / -0.9% | 223 / 45% / -1.2% | -0.0% |
-| OBV+MFI BUY | 206 / 45% / -0.9% | 108 / 44% / -1.3% | -0.9% |
-| Wyckoff 1.0 EXTREME | 245 / 43% / -1.2% | 123 / 42% / -1.4% | +3.4% |
-| Wyckoff 2.0 ADVANCED ACCUMULATION | 204 / 48% / -1.3% | 78 / 46% / -1.5% | +0.3% |
-| OWN setups | 2998 / 43% / -1.3% | 1422 / 40% / -1.7% | -0.6% |
-| Wyckoff 2.0 STRONG ACCUMULATION | 661 / 42% / -1.6% | 307 / 39% / -1.9% | +1.8% |
-| Engulfing+Star Reversal Bullish | 20 / 60% / +3.1% | 7 / 43% / -1.9% | -1.0% |
-| Bullish Engulfing BUY | 1239 / 41% / -1.8% | 541 / 40% / -2.5% | -0.2% |
-| Phase D A+ PRIME | 205 / 41% / -3.1% | 106 / 44% / -2.8% | -0.5% |
-| Phase D STANDARD | 104 / 38% / -4.6% | 59 / 31% / -5.2% | -1.6% |
+| Engulfing+Star Reversal Bullish | 20 / 60% / +3.1% | 20 / 60% / +3.1% | -1.0% |
+| Wyckoff 2.0 POTENTIAL BREAKOUT | 89 / 56% / +0.6% | 74 / 59% / +1.4% | +0.6% |
+| Wyckoff 1.0 READY | 1280 / 48% / -0.5% | 1161 / 49% / -0.1% | +0.4% |
+| Wyckoff 2.0 ADVANCED ACCUMULATION | 204 / 48% / -1.3% | 175 / 50% / -0.2% | +0.3% |
+| MACD+EMA200 Bullish BUY | 460 / 46% / -0.9% | 389 / 49% / -0.3% | -0.0% |
+| Morning Star | 192 / 47% / -0.4% | 182 / 48% / -0.3% | +1.2% |
+| Bullish Expansion Confirmed Breakout | 509 / 45% / -0.8% | 469 / 46% / -0.7% | +0.5% |
+| OBV+MFI BUY | 206 / 45% / -0.9% | 197 / 46% / -0.7% | -0.9% |
+| Wyckoff 1.0 EXTREME | 245 / 43% / -1.2% | 215 / 45% / -1.0% | +3.4% |
+| OWN setups | 2998 / 43% / -1.3% | 2747 / 45% / -1.0% | -0.6% |
+| Bulkowski HIGH_TIGHT_FLAG_PSX | 32 / 38% / -1.9% | 26 / 38% / -1.2% | +3.4% |
+| Wyckoff 2.0 STRONG ACCUMULATION | 661 / 42% / -1.6% | 591 / 43% / -1.3% | +1.8% |
+| Bullish Engulfing BUY | 1239 / 41% / -1.8% | 1127 / 42% / -1.8% | -0.2% |
+| Phase D A+ PRIME | 205 / 41% / -3.1% | 187 / 42% / -3.0% | -0.5% |
+| Phase D STANDARD | 104 / 38% / -4.6% | 99 / 38% / -4.6% | -1.6% |
 
 ## 4. Pre-registered stack (rules validated BEFORE this test, not mined here)
 

@@ -40,7 +40,7 @@ def offmarket_daily(nccpl_dir):
         return None
     t = pd.concat([pd.read_csv(f) for f in fs if os.path.getsize(f) > 0], ignore_index=True)
     t["date"] = pd.to_datetime(t.date)
-    t["off"] = t.market.astype(str).str.upper().str.contains("OFF")
+    t["off"] = t.market.astype(str).str.upper().str.contains("OFF|OMKT", regex=True)
     o = t[t.off].copy()
     if o.empty:
         return None
