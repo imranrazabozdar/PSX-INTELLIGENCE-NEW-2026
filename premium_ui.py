@@ -155,6 +155,31 @@ def _compute(last_date, with_hourly):
 _LD = {"t": 0.0, "v": None}
 
 
+def _mts(day):
+    """Latest NCCPL MTS rows (KHistocks), fetched at most once per trading day and cached."""
+    import streamlit as st
+    if "mts" not in _CACHED:
+        def _raw(d):
+            from mts_leverage import fetch_recent
+            return fetch_recent()
+        _CACHED["mts"] = st.cache_data(ttl=6 * 3600, max_entries=2, show_spinner=False)(_raw)
+    return _CACHED["mts"](day)
+
+
+def add_mts_state(df, mts):
+    """Insert an 'MTS state' column after the symbol column (pure; never raises)."""
+    try:
+        from mts_leverage import states
+        if df is None or not len(df) or "symbol" not in df:
+            return df
+        st_ = states(mts, df.symbol.tolist())
+        out = df.copy()
+        out.insert(list(out.columns).index("symbol") + 1, "mts_state", [st_.get(s.upper(), {}).get("state", "") for s in out.symbol])
+        return out
+    except Exception:
+        return df
+
+
 def _latest_date():
     if _LD["v"] and time.time() - _LD["t"] < 900:
         return _LD["v"]
@@ -177,7 +202,7 @@ def render_tab(company_names=None):
     c1, c2 = st.columns([3, 1])
     with_hourly = c1.checkbox("Include 1h/4h support (slower, ~4 min first load)", value=False)
     if c2.button("Refresh"):
-        for _k in ("fn", "ctx", "links"):
+        for _k in ("fn", "ctx", "links", "mts"):
             if _k in _CACHED:
                 _CACHED[_k].clear()
     try:
@@ -221,11 +246,30 @@ def render_tab(company_names=None):
     if len(b):
         pick = st.multiselect("Strategy", sorted(b.strategy.unique()), default=sorted(b.strategy.unique()))
         b = b[b.strategy.isin(pick)]
+        try:
+            b = add_mts_state(b, _mts(last))
+        except Exception:
+            pass
         st.dataframe(named(b).style.apply(lambda r: ["background-color:#dcfce7" if r.action == "BUY candidate"
                                                      else "background-color:#fef9c3"] * len(r), axis=1),
                      use_container_width=True, hide_index=True)
     else:
         st.info("No premium buy setup today.")
+    st.subheader("MTS leverage check - your favourites")
+    st.caption("NCCPL MTS state for any symbols you type (and today's buy candidates). FLAT/SHRINKING ✓ = validated helper "
+               "(noise-removed 2024-26); FRESH CHEAP ✓ = small helper; JUMP ⚠ / EXPENSIVE ⚠ = caution; NO MTS BOOK = not "
+               "MTS-financed. Information only - check announcements, results and ex-dates before entering.")
+    favs = st.text_input("Symbols (comma separated)", value=", ".join(sorted(set(out["buy"].symbol))) if len(out["buy"]) else "")
+    syms = [s.strip().upper() for s in favs.split(",") if s.strip()]
+    if syms:
+        try:
+            from mts_leverage import states
+            stt = states(_mts(last), syms)
+            st.dataframe(pd.DataFrame([dict(symbol=s, mts_state=v.get("state"), detail=v.get("detail", ""),
+                                            as_of=v.get("as_of", "")) for s, v in stt.items()]),
+                         use_container_width=True, hide_index=True)
+        except Exception as e:
+            st.warning(f"MTS check unavailable: {type(e).__name__}: {e}")
     st.subheader("Exit / avoid alerts")
     e = out["exit"]
     st.dataframe(named(e), use_container_width=True, hide_index=True) if len(e) else st.info("No exit alerts in the last 3 sessions.")

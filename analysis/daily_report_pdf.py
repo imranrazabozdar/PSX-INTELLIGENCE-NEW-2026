@@ -800,12 +800,10 @@ PREMIUM_EXIT_NOTE = ("Bearish Engulfing / Bearish Expansion Breakdown / MACD+EMA
                      "sessions: the stock lagged the KSE-100 in 58-72% of cases by -1.4 to -3.6% over 20 days.")
 PREMIUM_BUY_COLUMNS = [("Strategy", ["strategy"]), ("Symbol", ["symbol"]), ("Close", ["close"]), ("Day %", ["day_pct"]),
                        ("Stop", ["stop"]), ("Risk %", ["risk_pct"]), ("Target", ["target"]),
-                       ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
-                       ("Tech Follow", ["tech_follow"]), ("Flags", ["flags"]), ("Action", ["action"]),
-                       ("Detail", ["detail"])]
+                       ("Index Link (corr, beta)", ["index_link"]), ("Tech Follow", ["tech_follow"]),
+                       ("Action", ["action"]), ("Flags / Detail", ["detail"])]
 PREMIUM_EXIT_COLUMNS = [("Symbol", ["symbol"]), ("Close", ["close"]), ("Alerts", ["alerts"]), ("Last Date", ["last_date"]),
-                        ("Index Link", ["index_link"]), ("KSE Corr", ["kse_corr"]), ("Beta", ["beta"]),
-                        ("Action", ["action"])]
+                        ("Index Link (corr, beta)", ["index_link"]), ("Action", ["action"])]
 
 
 def _premium_rows(conn, session):
@@ -819,13 +817,31 @@ def _premium_rows(conn, session):
     buy = out["buy"].to_dict("records") if len(out["buy"]) else []
     ex = out["exit"].to_dict("records") if len(out["exit"]) else []
     flags, bear = _support_noise({r["symbol"] for r in buy}, session, kse, network)
-    for r in buy + ex:  # compact tech-follow text for the PDF (the note explains it is informational)
+    short = {"P1 Squeeze breakout": "P1 Squeeze", "P2 Wyckoff READY + Phase D PRIME": "P2 Wyckoff+PhaseD",
+             "P3 Relief day": "P3 Relief", "P4 Support -> EMA50 reclaim": "P4 Reclaim",
+             "P4 Support -> 20d breakout": "P4 Breakout", "P5 Inside-day continuation": "P5 Inside-day"}
+    for r in buy:
+        r["strategy"] = short.get(r.get("strategy"), r.get("strategy"))
+    for r in buy + ex:  # compact cells for the PDF (the note explains each field)
         if isinstance(r.get("tech_follow"), str):
             r["tech_follow"] = r["tech_follow"].replace(" - not predictive", "").replace(" breakouts)", ")")
+        if r.get("index_link"):
+            r["index_link"] = f"{r['index_link']} ({r.get('kse_corr') or 0:+.2f}, b {r.get('beta') or 0:.2f})"
+        for k in ("close", "stop", "target"):
+            if isinstance(r.get(k), (int, float)):
+                r[k] = round(float(r[k]), 2)
+        for k in ("day_pct", "risk_pct"):
+            if isinstance(r.get(k), (int, float)):
+                r[k] = round(float(r[k]), 1)
+        if isinstance(r.get("detail"), str):
+            r["detail"] = (r["detail"].replace("stop >10% away: use -10% stop or skip", "wide stop: use -10%/skip")
+                           .replace(", tests ", ", ").replace("support ", "sup "))
     for r in buy:
         f = [x for x in (flags.get(r["symbol"], ""), "KSE-100 BEAR" if bear else "") if x]
         r["flags"] = "; ".join(f)
         r["action"] = "WAIT (filter)" if f else "BUY candidate"
+        if f:
+            r["detail"] = "; ".join(x for x in (r["flags"], r.get("detail") or "") if x)
     return buy, ex
 
 
@@ -869,6 +885,54 @@ def _add_index_links(conn, session, sections):
         for r in s["rows"]:
             v = links.get(str(r.get("Symbol", "")).upper())
             r["Index Link"] = f"{v[0]} ({v[1]:+.2f})" if v else ""
+
+
+MTS_CHECK_TITLE = "MTS leverage check - hot / favourite / premium stocks"
+MTS_CHECK_NOTE = ("NCCPL MTS state per shortlisted stock (latest published session). FLAT/SHRINKING = validated helper "
+                  "(noise-removed 2024-26: 21 robust combos vs 5 by chance; Wyckoff 1.0 READY 57% win, +1.5% median vs -0.1%). "
+                  "FRESH CHEAP = new buying at a normal rate (small helper). JUMP (open MTS +5% in a day) and EXPENSIVE "
+                  "(rate >= +300 bps over median) = caution. NO MTS BOOK = not MTS-financed. Information only: check "
+                  "announcements, results and ex-dates before any entry.")
+MTS_CHECK_COLUMNS = [("Symbol", ["symbol"]), ("Listed In", ["listed_in"]), ("MTS State", ["state"]),
+                     ("1d", ["chg_1d_pct"]), ("3d", ["chg_3d_pct"]), ("Rate %", ["rate"]), ("Spread bps", ["spread_bps"]),
+                     ("As Of", ["as_of"])]
+
+
+def _mts_check_section(sections, session):
+    """MTS state for every stock in Hot Bullish Favourites, Premium buy candidates and Support Setup 2."""
+    rows, msg = [], None
+    try:
+        listed = {}
+        try:
+            for r in page1_summary(sections, session).get("hot", []):
+                s = str(r.get("Symbol") or "").upper()
+                if s:
+                    listed.setdefault(s, []).append("Hot favourite")
+        except Exception:
+            pass
+        for s in sections:
+            if s.get("title") in (PREMIUM_BUY_TITLE, SUPPORT2_TITLE):
+                tag = "Premium buy" if s["title"] == PREMIUM_BUY_TITLE else "Support buy"
+                for r in s.get("rows", []):
+                    sym = str(r.get("Symbol") or "").upper()
+                    if sym and tag not in listed.get(sym, []):
+                        listed.setdefault(sym, []).append(tag)
+        if not listed:
+            msg = f"No hot / favourite / premium stocks to check for {session}."
+        elif os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
+            msg = "MTS check skipped (network disabled)."
+        else:
+            from analysis import mts_leverage as ml
+            st = ml.states(ml.fetch_recent(datetime.strptime(session, "%Y-%m-%d").date()), sorted(listed))
+            for sym in sorted(listed, key=lambda x: ("✓" not in st.get(x, {}).get("state", ""), x)):
+                v = st.get(sym, {})
+                rows.append(dict(symbol=sym, listed_in=", ".join(listed[sym]), state=v.get("state", "n/a"),
+                                 chg_1d_pct=v.get("chg_1d_pct", "-"), chg_3d_pct=v.get("chg_3d_pct", "-"),
+                                 rate=v.get("rate", "-"), spread_bps=v.get("spread_bps", "-"), as_of=v.get("as_of", "-")))
+    except Exception as e:  # the report must always build
+        rows, msg = [], f"unavailable: {type(e).__name__}: {e}"
+    return _section(PREMIUM_GROUP, "MTS leverage check", MTS_CHECK_TITLE, rows, "analysis.mts_leverage (KHistocks NCCPL MTS)",
+                    note=MTS_CHECK_NOTE, date=session, spec=MTS_CHECK_COLUMNS, empty=msg or f"No rows for {session}.")
 
 
 def load_company_names():
@@ -945,6 +1009,7 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
     sections.extend(_support_sections(conn, session))
     sections.extend(_premium_sections(conn, session))
     _add_index_links(conn, session, sections)
+    sections.append(_mts_check_section(sections, session))
 
     # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))

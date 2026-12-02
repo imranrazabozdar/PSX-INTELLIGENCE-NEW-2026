@@ -86,3 +86,12 @@ def test_index_links_and_column():
     assert list(out.columns) == ["Symbol", "Index Link", "Pattern"]
     assert out["Index Link"].iloc[0].startswith("FOLLOWS KSE") and out["Index Link"].iloc[1] == ""
     assert PU.add_index_link(pd.DataFrame({"x": [1]}), links).columns.tolist() == ["x"]   # no symbol col: unchanged
+
+
+def test_add_mts_state_column():
+    d = pd.DataFrame({"symbol": ["X", "Y"], "close": [1, 2]})
+    m = pd.DataFrame({"symbol": ["X"] * 5, "date": pd.bdate_range("2026-11-02", periods=5),
+                      "net_open": [100, 101, 102, 103, 98], "new_vol": [5] * 5, "release_vol": [5] * 5, "rate": [13.0] * 5})
+    out = PU.add_mts_state(d, m)
+    assert list(out.columns) == ["symbol", "mts_state", "close"]
+    assert "FLAT/SHRINKING" in out.mts_state.iloc[0] and out.mts_state.iloc[1] == "NO MTS BOOK"
