@@ -271,8 +271,15 @@ def outcomes(panel, ev, kret, leveraged):
 
 
 def dedupe(ev, days=14):
-    ev = ev.sort_values(["cohort", "symbol", "date"])
-    return ev[ev.groupby(["cohort", "symbol"]).date.diff().dt.days.fillna(999) > days]
+    """Keep an event only if it is more than `days` after the last KEPT event of the same cohort+symbol."""
+    ev = ev.sort_values(["cohort", "symbol", "date"]).reset_index(drop=True)
+    keep = np.zeros(len(ev), bool); last = {}
+    gap = np.timedelta64(days, "D")
+    for i, (c, s, d) in enumerate(zip(ev.cohort.values, ev.symbol.values, ev.date.values)):
+        k = (c, s)
+        if k not in last or d - last[k] > gap:
+            keep[i] = True; last[k] = d
+    return ev[keep]
 
 
 def define_cohorts(p):
@@ -333,7 +340,7 @@ def summarise(T):
     return pd.DataFrame(rows)
 
 
-def report(S, T, coverage, out_md):
+def report(S, T, coverage, out_md, NE=None):
     def pivot(split, metric):
         x = S[S.split == split].pivot_table(index="cohort", columns="horizon", values=metric)
         cols = [f"t+{h}" for h in HORIZONS if f"t+{h}" in x.columns]
@@ -356,23 +363,29 @@ def report(S, T, coverage, out_md):
         if (S.split == split).any():
             L += [f"## Median net return - {split}", "", md(pivot(split, "median_net"), fmt_pct),
                   f"## Win rate - {split}", "", md(pivot(split, "win_rate"), fmt_win)]
+    L += noise_md(NE)
     L += ["## Mean net return - ALL", "", md(pivot("ALL", "mean_net"), fmt_pct),
           "## Average max drawdown - ALL", "", md(pivot("ALL", "avg_max_dd"), fmt_pct),
           "## Mean return vs KSE-100 (gross) - ALL", "", md(pivot("ALL", "vs_kse"), fmt_pct)]
     # actionable rules: cohort vs its baseline at t+14, consistent in both periods
-    base = S[(S.cohort == "BASE_all_liquid_days(sample)") & (S.horizon == "t+14")].set_index("split").median_net
+    base_all = S[(S.cohort == "BASE_all_liquid_days(sample)") & (S.horizon == "t+14")].set_index("split").median_net
+    base_mts = S[(S.cohort == "MTS_book_present_any_day(sample)") & (S.horizon == "t+14")].set_index("split").median_net
+    mts_cohorts = ("HighRate", "LowRate", "Forced_Release", "Release_Spike")
     rules = []
     for c in S.cohort.unique():
-        if c.startswith("BASE"):
+        if c.startswith("BASE") or c.startswith("MTS_book_present"):
             continue
+        base = base_mts if (c.startswith(mts_cohorts) and len(base_mts)) else base_all
         r = S[(S.cohort == c) & (S.horizon == "t+14")].set_index("split")
         if not {"2024", "2025-26"} <= set(r.index) or r.loc["ALL", "n"] < 15:
             continue
         e24 = r.loc["2024", "median_net"] - base.get("2024", 0); e25 = r.loc["2025-26", "median_net"] - base.get("2025-26", 0)
-        verdict = ("FAVOURABLE (beats baseline in both periods)" if e24 > 0 and e25 > 0 else
-                   "UNFAVOURABLE (trails baseline in both periods)" if e24 < 0 and e25 < 0 else "MIXED / not stable")
+        verdict = ("FAVOURABLE (beats baseline by >=0.5pt in both periods)" if e24 >= 0.005 and e25 >= 0.005 else
+                   "UNFAVOURABLE (trails baseline by >=0.5pt in both periods)" if e24 <= -0.005 and e25 <= -0.005 else
+                   "MIXED / not stable")
         rules.append((c, int(r.loc["ALL", "n"]), r.loc["ALL", "win_rate"], r.loc["ALL", "median_net"], e24, e25, verdict))
     L += ["## Filter verdicts at t+14 (median net vs baseline, both periods)", "",
+          "Baseline = weekly sample of MTS-eligible stocks for MTS cohorts, of all liquid stocks otherwise.", "",
           "| Cohort | n | Win | Median net | Edge 2024 | Edge 2025-26 | Verdict |", "|---|---|---|---|---|---|---|"]
     L += [f"| {c} | {n} | {w*100:.0f}% | {m*100:+.1f}% | {a*100:+.1f}% | {b*100:+.1f}% | {v} |" for c, n, w, m, a, b, v in
           sorted(rules, key=lambda x: -(x[4] + x[5]))]
@@ -382,6 +395,77 @@ def report(S, T, coverage, out_md):
           "FIPI/LIPI is sector-level (USD mn). Results are historical tendencies, not guarantees."]
     os.makedirs(os.path.dirname(out_md), exist_ok=True)
     open(out_md, "w").write("\n".join(L) + "\n")
+
+
+def noise_conditions(p):
+    """Leverage / flow states that may knock a technical setup off course (each evaluated as a 'skip if TRUE' filter)."""
+    N = {}
+    if "net_open_mts_vol" in p:
+        N["mts_crowded (>= 2% of market-wide MTS book)"] = p.mts_open_pct.fillna(0) >= 2
+        N["mts_release_spike (release > 3x 20d median)"] = p.release_spike.fillna(False).astype(bool)
+        N["mts_forced_unwind (release > 2x new MTS)"] = p.release_x_new.fillna(0) > 2
+        N["mts_expensive (rate >= +300bps over median)"] = p.rate_spread_bps.fillna(-1e9) >= 300
+        N["mts_surge_1d (open MTS +5% d/d)"] = p.mts_chg_1d.fillna(0) >= 0.05
+        N["mts_shrinking_3d (open MTS -5% in 3d)"] = p.mts_chg_3d.fillna(0) <= -0.05
+    if "mfs_chg_5d" in p:
+        N["mfs_surge_5d (+10%)"] = p.mfs_chg_5d.fillna(0) >= 0.10
+    if "smart_net_3d" in p:
+        N["sector_smart_money_selling_3d"] = p.smart_net_3d.fillna(0) < 0
+        N["sector_retail_buying_3d (retail net > 0)"] = p.retail_net_3d.fillna(0) > 0
+        N["sector_broker_prop_buying_3d"] = p.broker_net_3d.fillna(0) > 0
+        N["sector_smart_selling_and_retail_buying"] = (p.smart_net_3d.fillna(0) < 0) & (p.retail_net_3d.fillna(0) > 0)
+    return N
+
+
+def noise_eval(panel, kret, horizon=14):
+    """For technical setups only: compare trades where each noise condition was TRUE vs FALSE, per period."""
+    base = panel[(panel.turn20 >= 5e5) & panel.tech_setup].copy()
+    if base.empty:
+        return pd.DataFrame()
+    base["cohort"] = "TECH"
+    base = dedupe(base)
+    o = outcomes(panel, base, kret, leveraged=False)
+    o = o.merge(base.drop(columns=["cohort"]), on=["symbol", "date"], how="left", suffixes=("", "_p"))
+    N = noise_conditions(o)
+    col = f"net_t{horizon}"
+    rows = []
+    eligible = o.get("net_open_mts_vol", pd.Series(0, index=o.index)).fillna(0) > 0
+    for name, m in N.items():
+        m = m.fillna(False).astype(bool) if hasattr(m, "fillna") else m
+        # leverage conditions are compared only inside the MTS/MFS-eligible universe (like with like)
+        uni = eligible if name.startswith(("mts_", "mfs_")) else o.date.notna()
+        for per, pm in (("ALL", uni), ("2024", uni & (o.date < SPLIT)), ("2025-26", uni & (o.date >= SPLIT))):
+            a, b = o.loc[pm & m, col].dropna(), o.loc[pm & ~m, col].dropna()
+            rows.append(dict(condition=name, period=per, n_true=len(a), n_false=len(b),
+                             win_true=(a > 0).mean() if len(a) else np.nan, win_false=(b > 0).mean() if len(b) else np.nan,
+                             median_true=a.median() if len(a) else np.nan, median_false=b.median() if len(b) else np.nan,
+                             mean_true=a.mean() if len(a) else np.nan, mean_false=b.mean() if len(b) else np.nan))
+    return pd.DataFrame(rows)
+
+
+def noise_md(NE, horizon=14):
+    if NE is None or NE.empty:
+        return ["## Leverage & flows as noise", "", "_insufficient data_", ""]
+    L = ["## Leverage & flows as NOISE on technical setups (t+%d, net)" % horizon, "",
+         "Each row: technical-setup trades taken while the condition was TRUE vs FALSE. "
+         "Verdict needs a median gap of at least 0.5 percentage points in the same direction in BOTH 2024 and 2025-26. MTS/MFS conditions are compared only among stocks with an open MTS book (like with like); flow conditions use all liquid stocks.", "",
+         "| Condition | n TRUE / FALSE | Win TRUE / FALSE | Median TRUE / FALSE | 2024 gap | 2025-26 gap | Verdict |",
+         "|---|---|---|---|---|---|---|"]
+    for c, g in NE.groupby("condition", sort=False):
+        g = g.set_index("period")
+        if "ALL" not in g.index:
+            continue
+        al = g.loc["ALL"]
+        gap = lambda per: (g.loc[per, "median_true"] - g.loc[per, "median_false"]) if per in g.index else np.nan
+        g24, g25 = gap("2024"), gap("2025-26")
+        ok = al.n_true >= 15
+        verdict = ("insufficient (n<15)" if not ok else "SKIP when TRUE (noise)" if (g24 <= -0.005 and g25 <= -0.005) else
+                   "FAVOURABLE when TRUE" if (g24 >= 0.005 and g25 >= 0.005) else "no clear effect")
+        f = lambda v: "" if v != v else f"{v*100:+.1f}%"
+        w = lambda v: "" if v != v else f"{v*100:.0f}%"
+        L.append(f"| {c} | {int(al.n_true)} / {int(al.n_false)} | {w(al.win_true)} / {w(al.win_false)} | "
+                 f"{f(al.median_true)} / {f(al.median_false)} | {f(g24)} | {f(g25)} | {verdict} |")
+    return L + [""]
 
 
 def main(argv=None):
@@ -401,14 +485,22 @@ def main(argv=None):
                 for k, v in inp.items() if k != "kse"}
     print("coverage:", coverage)
     panel, kret = build_panel(inp)
-    panel = panel[panel.date >= pd.Timestamp(a.start)]
+    panel = panel[panel.date >= pd.Timestamp(a.start)].reset_index(drop=True)
+    # announcement kill-switch on technical-setup rows (needed by the 4-key confluence cohort)
+    for c in ("ev_results_7d", "ev_exdate_28d", "ev_inquiry_30d", "ev_catalyst_5d", "kill_switch"):
+        panel[c] = False
+    idx = panel.index[panel.tech_setup & (panel.turn20 >= 5e5)]
+    if len(idx):
+        fl = event_flags(panel.loc[idx, ["symbol", "date"]].copy(), inp.get("meetings"), inp.get("titles"))
+        for c in ("ev_results_7d", "ev_exdate_28d", "ev_inquiry_30d", "ev_catalyst_5d", "kill_switch"):
+            panel.loc[idx, c] = fl[c].values
     C = define_cohorts(panel)
     ev = pd.concat([panel[m.fillna(False).astype(bool)].assign(cohort=c) for c, m in C.items()], ignore_index=True)
     ev = dedupe(ev)
     keep = ["symbol", "date", "cohort", "kse_regime", "weighted_avg_rate", "mkt_median_rate", "rate_spread_bps", "fresh_ratio",
             "net_flow_ratio", "release_x_new", "mts_chg_1d", "mfs_chg_5d", "smart_net_3d", "retail_net_3d", "broker_net_3d",
             "h1_close_above_vwap", "h1_gap_and_fade_flag", "tech_setup", "kill_switch"]
-    ev = event_flags(ev, inp.get("meetings"), inp.get("titles")) if "kill_switch" not in ev else ev
+    ev = event_flags(ev, inp.get("meetings"), inp.get("titles"))
     parts = []
     for c, g in ev.groupby("cohort"):
         o = outcomes(panel, g, kret, leveraged=c in LEVERAGED)
@@ -420,7 +512,10 @@ def main(argv=None):
     os.makedirs(a.out_dir, exist_ok=True)
     S.to_csv(os.path.join(a.out_dir, "nccpl_cohort_summary.csv"), index=False)
     T.to_csv(os.path.join(a.out_dir, "nccpl_trade_level_events.csv"), index=False)
-    report(S, T, coverage, a.report)
+    NE = noise_eval(panel, kret)
+    if len(NE):
+        NE.to_csv(os.path.join(a.out_dir, "nccpl_noise_filters.csv"), index=False)
+    report(S, T, coverage, a.report, NE)
     pd.set_option("display.width", 250)
     for metric in ("n", "win_rate", "median_net"):
         x = S[S.split == "ALL"].pivot_table(index="cohort", columns="horizon", values=metric)
