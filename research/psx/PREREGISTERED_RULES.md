@@ -62,3 +62,10 @@ so 0 patterns passed. The rules above go to the holdout unchanged.
 
 Not adopted, tracked in hints_watchlist.md: S2-A in commercial banks (-1.7% vs +5.8% for other sectors, 26 cases, BH p 0.12);
 S2-C had 8/8 losing trades in the 2022 bear stretch (no Bull gate) - proposal left to the user, not applied.
+
+## Step 6b additions
+
+Frozen 2026-12-03 before the holdout. **None.** 93 tests (5-minute time-of-day volume and entry timing, futures rollover /
+expiry / settlement flags from the PSX last-Friday rule, intraday absorption/distribution and VWAP reclaim/loss, and the
+do-not-trade list D1-D6) on both versions of all 5 rules: 0 BH-significant at FDR 10%, 0 passed. Entering S2-A 30 minutes
+after the open instead of at the open added +0.5% (raw p 0.03, BH-adj 0.21) - not adopted. The rules go to the holdout unchanged.
