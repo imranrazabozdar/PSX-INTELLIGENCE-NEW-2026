@@ -17,6 +17,7 @@ frozen in its own commit before the holdout is opened. Nothing in this file may 
   if the size below would exceed it, cut the order to 5%.
 - **Size**: S2-A and S5-Q 2% of equity per trade; S2-B and S2-C 5% per trade. Total open exposure <= 100% of equity;
   when full, new signals are skipped (first come, first served; same-day ties by higher 20d turnover).
+- **Sector cap** (added 2026-12-03 before the holdout, from your Step 7 plan): open exposure in one PSX sector <= 30% of equity; a signal that would breach it is skipped.
 - **One position per stock**: if a stock is already held by any rule, a new signal in it is skipped.
 - **Excluded days**: no signal on a day where the stock has a bonus, rights or cash-dividend ex-date or a flagged
   +-30% move in the past 5 sessions (S5-Q), or on the signal day itself (S2).

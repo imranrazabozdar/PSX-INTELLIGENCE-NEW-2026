@@ -93,7 +93,10 @@ def exits(sig, book, version):
     return pd.DataFrame(out).drop(columns=["Index"], errors="ignore")
 
 
-def portfolio(T, cap=1.0):
+SECTOR_CAP = 0.30
+
+
+def portfolio(T, cap=1.0, sector_cap=SECTOR_CAP):
     """Chronological fills with per-rule size, total-exposure cap and one position per stock. Equity marked at exits
     (realized). Returns accepted trades and equity series."""
     T = T.sort_values(["entry", "to20"], ascending=[True, False]).reset_index(drop=True)
@@ -112,6 +115,9 @@ def portfolio(T, cap=1.0):
             size = SIZE[r.rule]
             expo = sum(p["size"] for p in open_)
             if expo + size > cap + 1e-9 or any(p["symbol"] == r.symbol for p in open_): continue
+            if str(r.get("regime", "")) == "Stress": continue                       # portfolio gate: no new longs in Stress
+            sec = r.get("sector", None)
+            if sec is not None and sum(p["size"] for p in open_ if p.get("sector") == sec) + size > sector_cap + 1e-9: continue
             alloc = size * eq   # PKR order cap (5% of 20d turnover) is enforced when sizing live orders
             p = dict(r); p.update(size=size, alloc=alloc); open_.append(p); acc.append(p)
     for p in open_:
