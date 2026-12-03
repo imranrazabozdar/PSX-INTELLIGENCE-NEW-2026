@@ -6,3 +6,4 @@
 | 3 | S2 drift, S5 mean reversion, profit-taking test, flow overlay, grids | main session, single script (step3_drift_meanrev.py) | SBP/KIBOR sources blocked (403); MPC tests dropped |
 | 4 | S3 MTS only (crowding, unwinding, filter on 4 candidates) | main session, one script (step4_mts.py) | S6 skipped per user; no escalation |
 | 5 | Grids, plateau checks, S5-Q tail risk, Monte Carlo sizing | main session, one script (step5_grids.py) + capped-sizing check | no escalation |
+| 5b/6 | Frozen rules, bear check, pattern mining (116 tests, BH + placebo) | main session, scripts rules.py, step5b_bear*.py, step6_patterns.py | addendum file not available; topics from user message |

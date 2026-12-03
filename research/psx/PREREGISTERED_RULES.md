@@ -48,4 +48,10 @@ lock; drop = 1-day return <= -7% OR 3-day <= -10% OR 5-day <= -15%; drop-day vol
 
 ## Step 6 additions
 
-(Empty. To be filled at the end of Step 6 and committed before the holdout is opened.)
+Frozen 2026-12-03 after Step 6. **No additions.** 116 pattern tests (volume confirmation, failure conditions, calendar/rollover,
+absorption/distribution, sector and cluster playbooks) on both versions of all 4 rules: 1 was BH-significant at FDR 10%
+(S5-Q orig, gap down >= 3% at entry) and it failed the placebo check (random entries with the same gap did as well),
+so 0 patterns passed. The rules above go to the holdout unchanged.
+
+Not adopted, tracked in hints_watchlist.md: S2-A in commercial banks (-1.7% vs +5.8% for other sectors, 26 cases, BH p 0.12);
+S2-C had 8/8 losing trades in the 2022 bear stretch (no Bull gate) - proposal left to the user, not applied.
