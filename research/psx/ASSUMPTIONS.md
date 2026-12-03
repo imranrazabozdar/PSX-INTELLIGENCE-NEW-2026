@@ -24,3 +24,10 @@
 13. **Off-market flows.** Market-level OMKT/OFF-MARKET totals exist for 2024-01 to 2025-04 only (327 days).
 14. **Survivorship.** PMPK, PHDL, GLPL and SCL (PSX delisted or winding-up) were added with their SCS history. Other delisted names (PSMC, WYETH, JOPP, PDGH) have no history in the feed.
 15. **Walk-forward.** 2-year training, 6-month test, rolling every 6 months. That gives 4 out-of-sample windows before the holdout.
+
+## Step 3 additions
+16. MPC dates not verifiable against sbp.org.pk (403 from this environment) are excluded from all tests; the KIBOR/T-bill surprise proxy could not be built (no reachable series).
+17. Non-MPC events remain unverified; used only as a labelled sensitivity leg of the deterioration test.
+18. S2 entry = open of first session after meeting date; S5 entry = next open after the drop day. Exit on a locked-down bar fills at the next open.
+19. Random benchmark: random days in the same stocks and regimes with the same exit rule; for S5 stop rules the random stop sits near the prior low, so "beat random" is generous for stop variants.
+20. Foreign-flow overlay needs FIPI data (from Jan-2024), so it is only testable in W3 and W4.
