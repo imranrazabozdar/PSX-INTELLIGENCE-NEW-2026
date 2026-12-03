@@ -4,3 +4,4 @@
 | 1 | Inventory, adjustment check, survivorship check, rolling buckets | main session, one script | Run as a single deterministic script (`step1_audit.py`). No sub-agent was used, because spawning one would have cost more than writing the script. No escalation. |
 | 2 | Adjustment, circuit model, regime layer, flows test, bucket x regime | main session, one script | Two web searches (circuit history, delisted list, 2026 MPC) and three runtime fixes (duplicate dates, scipy missing). No escalation. |
 | 3 | S2 drift, S5 mean reversion, profit-taking test, flow overlay, grids | main session, single script (step3_drift_meanrev.py) | SBP/KIBOR sources blocked (403); MPC tests dropped |
+| 4 | S3 MTS only (crowding, unwinding, filter on 4 candidates) | main session, one script (step4_mts.py) | S6 skipped per user; no escalation |
