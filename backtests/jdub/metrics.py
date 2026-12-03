@@ -11,12 +11,15 @@ def net_r(T, cost=0.0015):
 
 def build(T):
     """Expand into strategy lines: dir a (clear trend only) / b (fallback allowed); M3 R:R filter; COMB line."""
-    T = T.copy()
+    T = T[T.R_px >= 2 * TICK - 1e-9].copy()          # untradeable: stop closer than 2 ticks to entry
     T["setup"] = T.symbol + "|" + T.side + "|" + T["stack"] + "|" + T.date.astype(str) + "|" + T.level + "|" + T.break_ts.astype(str)
     m3 = T["var"] == "M3"; T["rr_removed"] = m3 & (T.rr_hod < 1.0)
     rr_removed = T[T.rr_removed & (T.target == "2R") & (T.hold == 1)].setup.nunique()
     T = T[~T.rr_removed]
     B = T[T.strat == "B"]
+    if B.empty:
+        a = T[T.dmode == "clear"].assign(dir="a"); b = T.assign(dir="b")
+        return pd.concat([a, b], ignore_index=True), rr_removed
     B = B.assign(_a=B.agg_ema.astype(bool) | (B.rs == True) | B.highvol.astype(bool) | (B.side == "short"),
                  _c=(B.dmode == "fallback") | B.inside.astype(bool) | B.no_disp.fillna(True).astype(bool))
     agg = B.groupby("setup")._a.any(); cons = B.groupby("setup")._c.any()

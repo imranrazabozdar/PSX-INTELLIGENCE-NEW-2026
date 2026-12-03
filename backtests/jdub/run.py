@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from data import load_m5, resample                      # noqa: E402
 from levels import pivots, trend, old_swings            # noqa: E402
-from signals import find_break, three_bar, rejection, confirmation, limit_fill   # noqa: E402
+from signals import find_break, three_bar, two_bar, rejection, confirmation, limit_fill   # noqa: E402
 from execution import simulate                          # noqa: E402
 
 TICK = 0.01
@@ -152,11 +152,15 @@ def process(sym):
                                 if j3 + 1 < z and c[j3 + 1] > h[j3]: go("A", "E1", j3 + 1, c[j3 + 1], st3, False, ex, tA)
                             else:
                                 go("A", "E1", j3, c[j3], st3, False, ex, tA)
-                            go("A", "E2", j2, c[j2], st2, False, ex, tA)
-                            if dmode == "clear" and name in ("PDH", "PDL"):
-                                trig = h[j2] + TICK
-                                if h[j3] >= trig: go("A", "E3", j3, max(trig, o[j3]), st2, True, dict(ex), tA)
-                    if name in ("PDH", "PDL") or name.startswith("OR") or name.startswith("SWING"):
+                        tb = two_bar(h, l, c, L, tol, bi, wend)
+                        if tb:
+                            k1, k2 = tb; st2 = min(l[k1], l[k2]) - TICK
+                            ex2 = dict(big_bar1=bool(body[k1] > 1.5 * avgb[k1]) if avgb[k1] > 0 else False)
+                            go("A", "E2", k2, c[k2], st2, False, ex2, tA)
+                            if dmode == "clear" and name in ("PDH", "PDL") and k2 + 1 < z:
+                                trig = h[k2] + TICK
+                                if h[k2 + 1] >= trig: go("A", "E3", k2 + 1, max(trig, o[k2 + 1]), st2, True, dict(ex2), tA)
+                    if P["strats"] != "A" and (name in ("PDH", "PDL") or name.startswith("OR") or name.startswith("SWING")):
                         tagc = dict(no_disp=bool(base["disp"] < P["disp"]) if base["disp"] == base["disp"] else True)
                         f = limit_fill(l, L, bi, wend)
                         if f is not None:
@@ -183,7 +187,7 @@ def main(argv=None):
     ap.add_argument("--tol", type=float, default=0.25); ap.add_argument("--window", type=int, default=20)
     ap.add_argument("--k", type=int, default=2); ap.add_argument("--disp", type=float, default=1.5)
     ap.add_argument("--min-liq", type=float, default=0.0, help="pre-filter (PKR); 0 = keep all, filter later")
-    ap.add_argument("--symbols", default=""); ap.add_argument("--out", required=True); ap.add_argument("--procs", type=int, default=4)
+    ap.add_argument("--strats", default="AB"); ap.add_argument("--symbols", default=""); ap.add_argument("--out", required=True); ap.add_argument("--procs", type=int, default=4)
     a = ap.parse_args(argv)
     px = pd.read_csv(a.prices, parse_dates=["date"]).sort_values(["symbol", "date"])
     pxd = {s: g.reset_index(drop=True) for s, g in px.groupby("symbol")}
@@ -193,7 +197,7 @@ def main(argv=None):
     km["chg"] = km.c / km.groupby("date").o.transform("first") - 1
     kse_chg = {(d, t): v for d, t, v in zip(km.date, km.ts, km.chg)}
     syms = a.symbols.split(",") if a.symbols else sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(a.m5_dir, "*.pkl")))
-    P = dict(m5_dir=a.m5_dir, tol=a.tol, window=a.window, k=a.k, disp=a.disp, min_liq=a.min_liq)
+    P = dict(m5_dir=a.m5_dir, tol=a.tol, window=a.window, k=a.k, disp=a.disp, min_liq=a.min_liq, strats=a.strats)
     with Pool(a.procs, initializer=init, initargs=(P, pxd, kse_chg, regime)) as pool:
         out = []
         for i, r in enumerate(pool.imap_unordered(process, syms)):

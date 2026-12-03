@@ -53,3 +53,9 @@ def test_stop_first_on_ambiguous_bar_and_lock():
     lock[1] = True
     px, j, why, locks = simulate(o, h, l, c, day, lock, 0, 10.0, 9.5, None, False, 1)
     assert locks == 1 and j == 2
+
+
+def test_two_bar_does_not_need_bar3():
+    from signals import two_bar
+    h = np.array([10.4, 10.35, 10.15]); l = np.array([9.9, 10.02, 9.99]); c = np.array([10.3, 10.05, 10.1])
+    assert two_bar(h, l, c, 10.0, 0.05, 0, 3) == (1, 2)

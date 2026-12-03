@@ -66,3 +66,5 @@ data/backtest_results/nccpl_trade_level_events.csv
 data/backtest_results/all_factor_trades.csv
 data/backtest_results/intraday_m5_signals.csv
 data/backtest_results/bgl_quice_days.pkl
+results/jdub/trades_*.csv.gz
+results/jdub/charts/

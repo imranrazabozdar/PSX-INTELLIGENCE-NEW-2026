@@ -30,6 +30,18 @@ def three_bar(o, h, l, c, L, tol, b, end, run_lo):
     return None
 
 
+def two_bar(h, l, c, L, tol, b, end):
+    """Bars 1-2 only (for E2 / E3, which act BEFORE Bar 3 is known): Bar 1 reaches the zone, Bar 2 trades into
+    the zone and closes back above L. Same expiry as three_bar."""
+    zone = L + tol
+    for j in range(b + 1, end - 1):
+        if c[j] < L - tol: return None
+        if l[j] <= zone and l[j + 1] <= zone and c[j + 1] > L:
+            return j, j + 1
+        if c[j + 1] < L - tol: return None
+    return None
+
+
 def rejection(o, h, l, c, L, tol, b, end, wick=0.40):
     """Model 2: first bar in the window trading into the zone, closing above L with lower wick >= 40% of range."""
     for j in range(b + 1, end):
