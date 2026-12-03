@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(__file__))
 import step3_drift_meanrev as s3
 
-SIZE = {"S2-A": .02, "S2-B": .05, "S2-C": .05, "S5-Q": .02}
+SIZE = {"S2-A": .02, "S2-B": .05, "S2-C": .05, "S2-C-G": .05, "S5-Q": .02}
 MIN_TO = 10e6
 
 
@@ -49,7 +49,9 @@ def s2_signals(px, bm, book, reg, B, start, end):
         base = dict(symbol=r.symbol, sig=sig, entry=ent, i=i, to20=q.to20, regime=rg, bucket=bucket, rvol=q.rvol)
         if rg == "Bull" and r.yoy == ">+25%": rows.append(dict(rule="S2-A", **base))
         if bucket == "FOLLOWER" and r.yoy == ">+25%": rows.append(dict(rule="S2-B", **base))
-        if r.qoq == "turn to profit": rows.append(dict(rule="S2-C", **base))
+        if r.qoq == "turn to profit":
+            rows.append(dict(rule="S2-C", **base))
+            if rg in ("Bull", "Neutral"): rows.append(dict(rule="S2-C-G", **base))   # added after the 2022 check
     return pd.DataFrame(rows)
 
 

@@ -35,6 +35,12 @@ days of the meeting). EPS = quarterly EPS from the PSX board-meeting calendar.
 | S2-C | Previous quarter EPS <= 0 AND this quarter EPS > 0 (QoQ turn to profit) | Original | 10th session close | none | 5% |
 | | | Improved | 20th session close | none | 5% |
 
+### S2-C-G (added after looking at the 2022 check)
+
+Frozen 2026-12-03, before the holdout, in its own commit. Identical to S2-C (both versions: 10-day and 20-day time exit, no stop,
+5% size) with one extra condition: regime at the signal close = Bull or Neutral. Added after the Nov-2021..Dec-2022 stress check
+showed 7 of 8 S2-C trades losing; that is in-sample knowledge, so the holdout reports S2-C and S2-C-G side by side.
+
 ## S5-Q: quiet sharp drop, mean reversion
 
 Signal: regime Bull or Neutral; no board meeting for the stock in the 3 calendar days to t; signal day not a lower-circuit
