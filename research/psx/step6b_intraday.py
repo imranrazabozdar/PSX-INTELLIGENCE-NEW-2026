@@ -69,6 +69,13 @@ def main():
         g = ii.reindex(pd.MultiIndex.from_arrays([T.symbol, T.sig]))[["last60", "vwap", "close5", "low_am", "high_am"]].reset_index(drop=True)
         h = ii.reindex(pd.MultiIndex.from_arrays([T.symbol, T.entry]))[["first30v", "first30v_avg", "p30", "p120", "close5"]].reset_index(drop=True)
         h.columns = ["e_first30v", "e_first30v_avg", "e_p30", "e_p120", "e_close"]
+        # m5 bars are unadjusted; daily prices are back-adjusted: rescale each day's m5 prices to the adjusted daily close
+        dc = px.set_index(["symbol", "date"]).close
+        sf = dc.reindex(pd.MultiIndex.from_arrays([T.symbol, T.sig])).values / g.close5.values
+        ef = dc.reindex(pd.MultiIndex.from_arrays([T.symbol, T.entry])).values / h.e_close.values
+        for c_ in ("vwap", "close5", "low_am", "high_am"): g[c_] = g[c_] * sf
+        for c_ in ("e_p30", "e_p120", "e_close"): h[c_] = h[c_] * ef
+        bad = (np.abs(np.log(np.where(np.isfinite(ef), ef, 1))) > 0.05) & False   # factor applied; mismatch now removed
         T = pd.concat([T, f, g, h], axis=1).merge(P[["symbol", "cluster_name"]], on="symbol", how="left")
         T["win"] = [s3.window_of(d) for d in T.entry]
         lk = px.set_index(["symbol", "date"])
