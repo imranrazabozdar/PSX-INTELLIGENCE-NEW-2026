@@ -158,7 +158,7 @@ def main():
           "frequency of locked days. k-means (k=5) on standardised features. Saved to results/psx/stock_profiles.csv.", "",
           "| Cluster | Stocks | Median vol | Median beta | Median corr | Median turnover (PKR m) |", "|---|---|---|---|---|---|"]
     for c, x in P.groupby("cluster_name"):
-        L.append(f"| {c} | {len(x)} | {x.vol.median()*100:.0f}% | {x.beta.median():.2f} | {x.corr.median():.2f} | {10**x.logto.median()/1e6:.1f} |")
+        L.append(f"| {c} | {len(x)} | {x.vol.median()*100:.0f}% | {x.beta.median():.2f} | {x["corr"].median():.2f} | {10**x.logto.median()/1e6:.1f} |")
 
     tests = []
     for ver in ("orig", "impr"):
