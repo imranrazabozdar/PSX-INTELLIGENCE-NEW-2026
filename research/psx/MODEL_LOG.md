@@ -5,3 +5,4 @@
 | 2 | Adjustment, circuit model, regime layer, flows test, bucket x regime | main session, one script | Two web searches (circuit history, delisted list, 2026 MPC) and three runtime fixes (duplicate dates, scipy missing). No escalation. |
 | 3 | S2 drift, S5 mean reversion, profit-taking test, flow overlay, grids | main session, single script (step3_drift_meanrev.py) | SBP/KIBOR sources blocked (403); MPC tests dropped |
 | 4 | S3 MTS only (crowding, unwinding, filter on 4 candidates) | main session, one script (step4_mts.py) | S6 skipped per user; no escalation |
+| 5 | Grids, plateau checks, S5-Q tail risk, Monte Carlo sizing | main session, one script (step5_grids.py) + capped-sizing check | no escalation |
