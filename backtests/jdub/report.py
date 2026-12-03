@@ -45,12 +45,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--trades", required=True); ap.add_argument("--m5-dir", required=True)
     ap.add_argument("--grid", default=""); ap.add_argument("--out", default="results/jdub"); ap.add_argument("--liq", type=float, default=50e6)
     a = ap.parse_args(argv); os.makedirs(os.path.join(a.out, "charts"), exist_ok=True)
-    T = pd.read_pickle(a.trades); Lall, rr_removed = build(T)
-    Lall = apply_overlap(Lall)
-    L = Lall[Lall.tv20 >= a.liq]
-    S = summarize(L).assign(liq="PKR50m"); S0 = summarize(Lall).assign(liq="none")
+    T = pd.read_pickle(a.trades)
+    drop = [c for c in T.columns if c in ("v20",)]
+    T = T.drop(columns=drop)
+    S, S0, keep, rr_removed = [], [], [], 0
+    for (st, sk, sd), sub in T.groupby(["strat", "stack", "side"]):      # chunked: memory
+        Lall, rr = build(sub); rr_removed += rr if sd == "long" else 0
+        Lall = apply_overlap(Lall); Lq = Lall[Lall.tv20 >= a.liq]
+        S.append(summarize(Lq)); S0.append(summarize(Lall))
+        keep.append(Lq[(Lq.dir == "b") & (Lq.hold == 1)])
+        del Lall, Lq
+    del T
+    S = pd.concat(S).assign(liq="PKR50m"); S0 = pd.concat(S0).assign(liq="none"); L = pd.concat(keep, ignore_index=True)
     SUM = pd.concat([S, S0]); SUM.round(3).to_csv(os.path.join(a.out, "summary.csv"), index=False)
-    for st, g in L.groupby("strat"): g.to_csv(os.path.join(a.out, f"trades_{st}.csv"), index=False)
+    for st, g in L.groupby("strat"): g.to_csv(os.path.join(a.out, f"trades_{st}.csv.gz"), index=False)
     H = ["<html><head><meta charset='utf-8'><title>Jdub PSX backtest</title><style>body{font-family:sans-serif;margin:16px}"
          "table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #ccc;padding:3px 6px}</style></head><body>",
          "<h1>Jdub Strategies A and B on PSX (5-minute data, Jun-2024 to Dec-2026)</h1>"]
