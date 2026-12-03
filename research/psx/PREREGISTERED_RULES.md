@@ -1,0 +1,51 @@
+# Pre-registered rules (frozen before the holdout)
+
+Frozen: 2026-12-03T17:05:54Z, on top of commit ed7eb7c. Holdout = 2025-12-01 .. 2026-12-01, not yet opened.
+Step 7 tests exactly these versions, unchanged. Anything Step 6 finds goes in "Step 6 additions" below, which is
+frozen in its own commit before the holdout is opened. Nothing in this file may change after the holdout is looked at.
+
+## Common definitions (all rules)
+
+- **Data**: daily OHLCV from the SCS chart feed, back-adjusted for bonus and rights (Step 2 `adjust()`), costs 0.15% per side.
+- **Signal day t**: everything is known at the close of t. **Entry** = open of the next session (t+1). No entry if t+1 opens
+  locked at the upper circuit. An exit that falls on a locked-down bar (high = low at the lower limit) fills at the next open.
+- **Regime** (Step 2 `regimes()`, label at close of t, KSE-100): Stress if 5d return < -5% or 20d-volatility percentile > 0.9
+  (the MPC/unverified-event leg is NOT used); else Bull if close > MA50 > MA200, MA50 rising and breadth > 50%;
+  else Correction if close < MA50; else Neutral.
+- **Portfolio gate**: no new longs when the regime is Stress (all rules).
+- **Liquidity**: 20-day average daily turnover (close x volume, days t-20..t-1) >= PKR 10m. Order size <= 5% of that turnover;
+  if the size below would exceed it, cut the order to 5%.
+- **Size**: S2-A and S5-Q 2% of equity per trade; S2-B and S2-C 5% per trade. Total open exposure <= 100% of equity;
+  when full, new signals are skipped (first come, first served; same-day ties by higher 20d turnover).
+- **One position per stock**: if a stock is already held by any rule, a new signal in it is skipped.
+- **Excluded days**: no signal on a day where the stock has a bonus, rights or cash-dividend ex-date or a flagged
+  +-30% move in the past 5 sessions (S5-Q), or on the signal day itself (S2).
+
+## S2: post-announcement drift (board meeting results)
+
+Signal day = the last session on or before the board-meeting date; entry = next session's open (must be within 7 calendar
+days of the meeting). EPS = quarterly EPS from the PSX board-meeting calendar.
+
+| Rule | Condition at signal | Version | Exit | Stop | Size |
+|---|---|---|---|---|---|
+| S2-A | Regime = Bull AND YoY EPS growth > +25% (same quarter last year, both positive) | Original (Step 3) | Close of the 10th session after entry | none | 2% |
+| | | Improved (Step 5) | Close of the 20th session after entry | none | 2% |
+| S2-B | Stock bucket = FOLLOWER (rolling 250-day corr with KSE-100 >= 0.6, label from the latest month start) AND YoY EPS growth > +25% | Original | 10th session close | none | 5% |
+| | | Improved | 20th session close | none | 5% |
+| S2-C | Previous quarter EPS <= 0 AND this quarter EPS > 0 (QoQ turn to profit) | Original | 10th session close | none | 5% |
+| | | Improved | 20th session close | none | 5% |
+
+## S5-Q: quiet sharp drop, mean reversion
+
+Signal: regime Bull or Neutral; no board meeting for the stock in the 3 calendar days to t; signal day not a lower-circuit
+lock; drop = 1-day return <= -7% OR 3-day <= -10% OR 5-day <= -15%; drop-day volume / 20-day average volume (rvol) as below.
+"Drop high" = close 1, 3 or 5 sessions earlier (the first drop condition that matches, in that order).
+
+| Version | Volume | Target | Time exit | Stop | Size |
+|---|---|---|---|---|---|
+| Original (Step 3) | rvol < 2 | 50% retrace of the drop (close + 0.5 x (drop high - close)) | close of the 5th session | none | 2% |
+| Improved (Step 5) | 1 <= rvol < 2 | none | close of the 10th session | disaster stop 15% below entry (fills at the open if gapped through) | 2% |
+
+## Step 6 additions
+
+(Empty. To be filled at the end of Step 6 and committed before the holdout is opened.)
