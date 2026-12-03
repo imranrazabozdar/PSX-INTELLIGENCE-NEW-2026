@@ -55,3 +55,4 @@ Audit (`results/jdub/data_audit.csv`):
 18. **Optional index filter** (index above its own OR high or PDH) was not built separately. Relative strength vs KSE-100 is reported as a tag instead.
 19. **Minimum risk**: trades whose stop is closer than 2 ticks (Rs0.02) to the entry are dropped as untradeable. Without this, Model 1 limit fills at the level with a stop one tick away produce near-zero R and meaningless R multiples.
 20. **E2 / E3 use Bars 1–2 only** (`signals.two_bar`). They act before Bar 3 is known, so they are not conditioned on Bar 3 confirming (that would look ahead). E3 fills whenever the next bar's high reaches Bar 2's high + 1 tick.
+21. **Fixed-% stop variant** (`--stop-pct 0.02`): stop = entry − 2%, so the 1:2 target = +4%. Run on the 57 liquid stocks; comparison in results/jdub/stop2pct_compare.csv.

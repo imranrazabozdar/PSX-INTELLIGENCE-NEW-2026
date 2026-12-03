@@ -112,7 +112,9 @@ def process(sym):
                                 v20=float(ctx.v20) if ctx is not None else np.nan)
 
                     def go(strat, var, j, entry, stop, same, extra, tgt_set):
-                        if j is None or entry <= stop or lock_up[j]: return
+                        if j is None or lock_up[j]: return
+                        if P["stop_pct"]: stop = entry - abs(entry) * P["stop_pct"]      # fixed-% stop variant
+                        if entry <= stop: return
                         R = entry - stop; hod = run_hi[j]
                         mins = int((E.ts.iloc[j] - s0t).total_seconds() // 60)
                         ret_open = (abs(c[j]) / abs(o[a]) - 1) * sgn
@@ -187,7 +189,7 @@ def main(argv=None):
     ap.add_argument("--tol", type=float, default=0.25); ap.add_argument("--window", type=int, default=20)
     ap.add_argument("--k", type=int, default=2); ap.add_argument("--disp", type=float, default=1.5)
     ap.add_argument("--min-liq", type=float, default=0.0, help="pre-filter (PKR); 0 = keep all, filter later")
-    ap.add_argument("--strats", default="AB"); ap.add_argument("--symbols", default=""); ap.add_argument("--out", required=True); ap.add_argument("--procs", type=int, default=4)
+    ap.add_argument("--strats", default="AB"); ap.add_argument("--stop-pct", type=float, default=0.0); ap.add_argument("--symbols", default=""); ap.add_argument("--out", required=True); ap.add_argument("--procs", type=int, default=4)
     a = ap.parse_args(argv)
     px = pd.read_csv(a.prices, parse_dates=["date"]).sort_values(["symbol", "date"])
     pxd = {s: g.reset_index(drop=True) for s, g in px.groupby("symbol")}
@@ -197,7 +199,7 @@ def main(argv=None):
     km["chg"] = km.c / km.groupby("date").o.transform("first") - 1
     kse_chg = {(d, t): v for d, t, v in zip(km.date, km.ts, km.chg)}
     syms = a.symbols.split(",") if a.symbols else sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(a.m5_dir, "*.pkl")))
-    P = dict(m5_dir=a.m5_dir, tol=a.tol, window=a.window, k=a.k, disp=a.disp, min_liq=a.min_liq, strats=a.strats)
+    P = dict(m5_dir=a.m5_dir, tol=a.tol, window=a.window, k=a.k, disp=a.disp, min_liq=a.min_liq, strats=a.strats, stop_pct=a.stop_pct)
     with Pool(a.procs, initializer=init, initargs=(P, pxd, kse_chg, regime)) as pool:
         out = []
         for i, r in enumerate(pool.imap_unordered(process, syms)):
