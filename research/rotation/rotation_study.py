@@ -124,7 +124,8 @@ def tiers(px):
     first["rk"] = first.groupby("month").to120.rank(ascending=False, method="first")
     first["tier"] = np.where(first.rk <= 50, "Large", np.where(first.rk <= 150, "Mid", "Small"))
     first.loc[first.to120.isna(), "tier"] = "NA"
-    first["liqq"] = first.groupby(["month", "tier"]).to120.transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False) if len(s) >= 5 else 0)
+    pr = first.groupby(["month", "tier"]).to120.rank(pct=True)
+    first["liqq"] = np.minimum((pr * 5).fillna(0).astype(int), 4)
     return px.merge(first[["symbol", "month", "tier", "liqq"]], on=["symbol", "month"], how="left")
 
 
