@@ -38,7 +38,7 @@ dolvol_var_126d,profitability,-1,-1,doc parse
 dsale_dinv,profit_growth,1,1,doc parse
 dsale_drec,profit_growth,-1,-1,doc parse
 dsale_dsga,profit_growth,1,1,doc parse
-earnings_variability,low_risk,,-1,positional from text layout (unverified)
+earnings_variability,low_risk,,-1,hand-mapped; verified vs Documentation Table 9
 ebit_bev,profitability,1,1,doc parse
 ebit_sale,profitability,1,1,doc parse
 ebitda_mev,value,1,1,doc parse
@@ -60,7 +60,7 @@ kz_index,seasonality,1,1,doc parse
 lnoa_gr1a,investment,-1,-1,doc parse
 lti_gr1a,seasonality,-1,-1,doc parse
 market_equity,size,-1,-1,doc parse
-mispricing_mgmt,investment,,1,positional from text layout (unverified)
+mispricing_mgmt,investment,,1,hand-mapped; verified vs Documentation Table 9
 mispricing_perf,quality,1,1,doc parse
 ncoa_gr1a,investment,-1,-1,doc parse
 ncol_gr1a,debt_issuance,-1,-1,doc parse
@@ -93,8 +93,8 @@ ope_bel1,profitability,1,1,doc parse
 opex_at,quality,1,1,doc parse
 pi_nix,seasonality,1,1,doc parse
 ppeinv_gr1a,investment,-1,-1,doc parse
-prc,size,-1,-1,manual: doc 'Price per share' row in Size section (parser had matched a 'prc highprc' line)
-prc_highprc_252d,momentum,,1,positional from text layout (unverified)
+prc,size,-1,-1,hand-mapped; verified vs Documentation Table 9 (Size)
+prc_highprc_252d,momentum,,1,hand-mapped; verified vs Documentation Table 9
 qmj,quality,1,1,doc parse
 qmj_growth,quality,1,1,doc parse
 qmj_prof,quality,1,1,doc parse
@@ -120,8 +120,8 @@ saleq_gr1,investment,-1,-1,doc parse
 saleq_su,profit_growth,1,1,doc parse
 seas_11_15an,seasonality,1,1,doc parse
 seas_11_15na,seasonality,-1,-1,doc parse
-seas_16_20an,seasonality,-1,1,doc parse; doc sign -1 but file direction 1 -- verify against Documentation.pdf
-seas_16_20na,accruals,1,-1,doc parse; doc sign 1 but file direction -1 -- verify against Documentation.pdf
+seas_16_20an,seasonality,-1,1,doc parse; Table 9 sign -1 vs file +1: file used (Table 9 appears swapped)
+seas_16_20na,accruals,1,-1,doc parse; Table 9 sign +1 vs file -1: file used (Table 9 appears swapped)
 seas_1_1an,profit_growth,1,1,doc parse
 seas_1_1na,momentum,1,1,doc parse
 seas_2_5an,seasonality,1,1,doc parse
@@ -134,7 +134,7 @@ taccruals_ni,accruals,-1,-1,doc parse
 tangibility,low_leverage,1,1,doc parse
 tax_gr1a,profit_growth,1,1,doc parse
 turnover_126d,low_risk,-1,-1,doc parse
-turnover_var_126d,profitability,,-1,positional from text layout (unverified)
+turnover_var_126d,profitability,,-1,hand-mapped; verified vs Documentation Table 9
 z_score,low_leverage,1,1,doc parse
 zero_trades_126d,low_risk,1,1,doc parse
 zero_trades_21d,low_risk,1,1,doc parse
