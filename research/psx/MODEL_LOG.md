@@ -9,3 +9,4 @@
 | 5b/6 | Frozen rules, bear check, pattern mining (116 tests, BH + placebo) | main session, scripts rules.py, step5b_bear*.py, step6_patterns.py | addendum file not available; topics from user message |
 | 6b | Intraday/rollover/VWAP/do-not-trade tests (93, BH + placebo) | main session, step6b_intraday.py | addendum file not in repo; m5 rescaled to adjusted prices after a first run showed scale mismatch |
 | 7-8 | Holdout run once; verdict and paper sheet | main session, step7_holdout.py | all rules failed the holdout |
+| factors 0-3 | Verify, download JKP pak, freeze plan, discovery/confirmation | Haiku agents (checks, download); main session (analysis script step3_jkp_pak.py) | no escalation |
