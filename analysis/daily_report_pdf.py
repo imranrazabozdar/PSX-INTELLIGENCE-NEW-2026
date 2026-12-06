@@ -422,8 +422,9 @@ def _add_report_tags(conn, disp, wd):
         bars = {s: [] for s in syms}
         for r in rows:
             bars.setdefault(r["symbol"], []).append((r["d"], r["open"] if r["open"] is not None else r["close"], r["close"]))
-        # tags use bonus/rights-adjusted closes (as in the research); no calendar -> n/a, never unadjusted prices
-        closes = {s: rt.adjusted_closes(b, rt.fetch_meetings(s)) for s, b in bars.items()}
+        # tags use split/bonus/rights-adjusted closes; no calendar or unpriced rights -> n/a; failed checks -> n/a (check data)
+        conf = rt.load_confirmed_actions()
+        closes = {s: rt.adjust_with_status(b, rt.fetch_meetings(s), conf.get(s.upper()), s) for s, b in bars.items()}
         krows = _rows(conn, "SELECT close FROM daily_ohlc WHERE UPPER(symbol) IN ('KSE100','KSE 100','KSE-100') "
                             "AND substr(trade_date,1,10) <= ? ORDER BY trade_date", (wd,))
         kse = [r["close"] for r in krows] or rt.fetch_kse_closes(wd)

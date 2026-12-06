@@ -90,3 +90,49 @@ def test_no_calendar_means_na_not_unadjusted():
 def test_fetch_meetings_offline_is_none(monkeypatch):
     monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
     assert rt.fetch_meetings("EPQL") is None
+
+
+def _bars(prices):
+    return [(f"2026-01-{i+1:02d}" if i < 31 else f"2026-02-{i-30:02d}", p, p) for i, p in enumerate(prices)]
+
+
+def test_confirmed_split_adjusts_and_is_not_double_counted_with_calendar_bonus():
+    b = _bars([1200.0] * 5 + [100.0] * 3)
+    conf = [{"symbol": "X", "ex_date": b[5][0], "action": "split", "ratio": "12"}]
+    cal = [{"ex_date": b[5][0], "bonus": 1100, "right": None}]          # same event listed as a bonus too
+    c, st = rt.adjust_with_status(b, cal, conf)
+    assert st == "ok" and c[:5] == [100.0] * 5                          # applied once (1/12), not 1/12 x 1/12
+
+
+def test_unrecorded_split_is_check_data():
+    b = _bars([1200.0] * 5 + [100.0] * 3)
+    c, st = rt.adjust_with_status(b, [], None, "X")
+    assert c is None and st == "check_data"
+    assert rt.tags_for({"X": (c, st)}, None)["X"]["high_1y"] == "n/a (check data)"
+
+
+def test_rights_needs_confirmed_price():
+    b = _bars([40.0] * 5 + [29.0] * 3)
+    cal = [{"ex_date": b[5][0], "bonus": None, "right": 85}]
+    assert rt.adjust_with_status(b, cal, None)[1] == "rights_price_missing"
+    conf = [{"ex_date": b[5][0], "action": "rights", "rights_pct": "85", "rights_price": "10"}]
+    c, st = rt.adjust_with_status(b, cal, conf)
+    f = (40 + 8.5) / (40 * 1.85)
+    assert st == "ok" and abs(c[0] - 40 * f) < 1e-9 and c[5] == 29.0
+
+
+def test_non_split_factor_outside_half_to_two_is_check_data():
+    b = _bars([100.0] * 5 + [30.0] * 3)
+    conf = [{"ex_date": b[5][0], "action": "bonus", "ratio": "200"}]     # factor 1/3 < 0.5 without a split
+    assert rt.adjust_with_status(b, [], conf)[1] == "check_data"
+
+
+def test_tag_above_90_percent_is_check_data():
+    c = [1000.0] * 100 + [50.0 * (1 + 0.001 * i) for i in range(200)]
+    t = rt.tags_for({"X": c}, None)["X"]
+    assert t["high_1y"] == "n/a (check data)" and t["prior_crash"] == "n/a (check data)"
+
+
+def test_confirmed_actions_file_loads_stl():
+    a = rt.load_confirmed_actions()
+    assert any(r["action"] == "split" and r["ratio"] == "12" for r in a.get("STL", []))
