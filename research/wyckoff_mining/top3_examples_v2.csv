@@ -1,0 +1,31 @@
+pattern,symbol,event_date,period,label
+upper_half_share[250] >44.8,BAPL,2026-09-02,OOS,WIN
+upper_half_share[250] >44.8,FPJM,2026-07-07,OOS,BIG_WIN
+upper_half_share[250] >44.8,FATIMA,2024-10-29,dev,WIN
+upper_half_share[250] >44.8,MFL,2025-11-13,OOS,BIG_WIN
+upper_half_share[250] >44.8,HUBC,2025-08-06,OOS,BIG_WIN
+upper_half_share[250] >44.8,ASTL,2025-09-15,OOS,FAIL
+upper_half_share[250] >44.8,HGFA,2026-06-16,OOS,FAIL
+upper_half_share[250] >44.8,SKRS,2026-07-23,OOS,FAIL
+upper_half_share[250] >44.8,KAPCO,2025-12-16,OOS,FAIL
+upper_half_share[250] >44.8,RPL,2023-04-27,dev,FAIL
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,BAPL,2026-09-02,OOS,WIN
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,FPJM,2026-07-07,OOS,BIG_WIN
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,FATIMA,2024-10-29,dev,WIN
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,MFL,2025-11-13,OOS,BIG_WIN
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,HUBC,2025-08-06,OOS,BIG_WIN
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,ASTL,2025-09-15,OOS,FAIL
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,HGFA,2026-06-16,OOS,FAIL
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,SKRS,2026-07-23,OOS,FAIL
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,KAPCO,2025-12-16,OOS,FAIL
+vol_mean_vs250[250] & upper_half_share[250] =1 & >44.8,RPL,2023-04-27,dev,FAIL
+ready_last[250] & upper_half_share[250] =1 & >44.8,HBL,2025-06-25,dev,BIG_WIN
+ready_last[250] & upper_half_share[250] =1 & >44.8,HIFA,2025-07-22,OOS,BIG_WIN
+ready_last[250] & upper_half_share[250] =1 & >44.8,AKBL,2026-05-06,OOS,WIN
+ready_last[250] & upper_half_share[250] =1 & >44.8,IMS,2026-04-22,OOS,WIN
+ready_last[250] & upper_half_share[250] =1 & >44.8,CSIL,2025-05-19,dev,BIG_WIN
+ready_last[250] & upper_half_share[250] =1 & >44.8,ASTL,2025-09-15,OOS,FAIL
+ready_last[250] & upper_half_share[250] =1 & >44.8,HGFA,2026-06-16,OOS,FAIL
+ready_last[250] & upper_half_share[250] =1 & >44.8,SKRS,2026-07-23,OOS,FAIL
+ready_last[250] & upper_half_share[250] =1 & >44.8,KAPCO,2025-12-16,OOS,FAIL
+ready_last[250] & upper_half_share[250] =1 & >44.8,RPL,2023-04-27,dev,FAIL
