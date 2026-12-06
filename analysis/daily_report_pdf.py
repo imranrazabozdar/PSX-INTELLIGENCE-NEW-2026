@@ -416,12 +416,14 @@ def _add_report_tags(conn, disp, wd):
         syms = sorted({d["symbol"] for d in disp if d.get("symbol")})
         start = (datetime.strptime(wd, "%Y-%m-%d") - timedelta(days=420)).strftime("%Y-%m-%d")
         ph = ",".join("?" * len(syms))
-        rows = _rows(conn, "SELECT symbol, substr(trade_date,1,10) AS d, close FROM daily_ohlc "
+        rows = _rows(conn, "SELECT symbol, substr(trade_date,1,10) AS d, open, close FROM daily_ohlc "
                            f"WHERE symbol IN ({ph}) AND substr(trade_date,1,10) BETWEEN ? AND ? ORDER BY d",
                      tuple(syms) + (start, wd))
-        closes = {s: [] for s in syms}
+        bars = {s: [] for s in syms}
         for r in rows:
-            closes.setdefault(r["symbol"], []).append(r["close"])
+            bars.setdefault(r["symbol"], []).append((r["d"], r["open"] if r["open"] is not None else r["close"], r["close"]))
+        # tags use bonus/rights-adjusted closes (as in the research); no calendar -> n/a, never unadjusted prices
+        closes = {s: rt.adjusted_closes(b, rt.fetch_meetings(s)) for s, b in bars.items()}
         krows = _rows(conn, "SELECT close FROM daily_ohlc WHERE UPPER(symbol) IN ('KSE100','KSE 100','KSE-100') "
                             "AND substr(trade_date,1,10) <= ? ORDER BY trade_date", (wd,))
         kse = [r["close"] for r in krows] or rt.fetch_kse_closes(wd)

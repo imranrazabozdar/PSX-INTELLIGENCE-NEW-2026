@@ -69,3 +69,24 @@ def test_green_row_only_when_all_three_tags_confirm():
             dict(ok, **{"1Y High": "❌ 10% below"}), dict(ok, **{"Prior Crash": "n/a"})]
     t = rpt._row_tints(cols, rows)
     assert t[0] == rpt.GREEN_CONFIRM_HEX and all(x != rpt.GREEN_CONFIRM_HEX for x in t[1:])
+
+
+def test_adjusted_closes_bonus_applied_only_when_gap_shows_drop():
+    bars = [("2026-01-0%d" % i, 100.0, 100.0) for i in range(1, 6)] + [("2026-01-06", 50.0, 50.0), ("2026-01-07", 51.0, 51.0)]
+    m = [{"ex_date": "2026-01-06", "bonus": 100, "right": None}]
+    a = rt.adjusted_closes(bars, m)
+    assert a[:5] == [50.0] * 5 and a[5:] == [50.0, 51.0]            # 100% bonus, unadjusted drop -> back-adjusted
+    pre_adj = [(d, 50.0, 50.0) for d, _, _ in bars[:5]] + bars[5:]  # feed already adjusted: no gap -> unchanged
+    assert rt.adjusted_closes(pre_adj, m) == [50.0] * 6 + [51.0]
+    assert rt.adjusted_closes(bars, []) == [b[2] for b in bars]     # calendar known, no actions -> actual closes
+
+
+def test_no_calendar_means_na_not_unadjusted():
+    assert rt.adjusted_closes([("2026-01-01", 1.0, 1.0)], None) is None
+    t = rt.tags_for({"A": None}, [1.0] * 300)
+    assert t["A"]["high_1y"] == "n/a" and t["A"]["prior_crash"] == "n/a" and t["A"]["kse_trend"] == "📉 Down"
+
+
+def test_fetch_meetings_offline_is_none(monkeypatch):
+    monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
+    assert rt.fetch_meetings("EPQL") is None

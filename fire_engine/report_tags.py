@@ -11,7 +11,8 @@ selection are untouched). Every helper takes data up to the scan date only and r
 
 Base definition (copied from research/wyckoff_study/build_panel.py, branch claude/wyckoff-study, commit d1ccf63 rules):
 the longest stretch of consecutive closes ending at the last day (at most 250) whose highest close <= 1.35 x the lowest
-close; a base needs >= 40 sessions. Tags are research hypotheses, not buy or sell signals.
+close; a base needs >= 40 sessions. Price tags use bonus/rights-adjusted closes (adjusted_closes); if the
+corporate-action calendar is unavailable for a stock, its price tags are 'n/a'. Tags are research hypotheses, not buy or sell signals.
 """
 import math
 
@@ -107,10 +108,63 @@ def fetch_kse_closes(session):
         return []
 
 
+def adjusted_closes(bars, meetings):
+    """Bonus/rights back-adjusted closes, the research rule (research/psx/step2_regime.py adjust(), branch claude/hy-caukfq):
+    for each ex-date with bonus b% and/or right r%, factor = 1/(1+b/100) x (prev + r/100 x 10)/(prev x (1+r/100))
+    (rights at par Rs10, only if prev > 10); applied to all earlier closes only when factor < 0.97 and the ex-date open
+    gap shows the unadjusted drop (gap < 0.6 x expected gap). bars: [(date 'YYYY-MM-DD', open, close)] oldest first.
+    meetings: rows with ex_date / bonus / right, or None when the corporate-action calendar is unavailable -> None
+    (the caller shows n/a rather than using unadjusted prices)."""
+    try:
+        if meetings is None:
+            return None
+        bars = [(str(d)[:10], float(o), float(c)) for d, o, c in bars]
+        if not bars:
+            return None
+        idx = {d: i for i, (d, _, _) in enumerate(bars)}
+        adj = [1.0] * len(bars)
+        for m in meetings:
+            ex = str(m.get("ex_date") or "")[:10]
+            if ex not in idx or idx[ex] == 0:
+                continue
+            i = idx[ex]; prev = bars[i - 1][2]; op = bars[i][1]
+            b = float(m.get("bonus") or 0) if m.get("bonus") == m.get("bonus") else 0.0
+            r = float(m.get("right") or 0) if m.get("right") == m.get("right") else 0.0
+            f = 1 / (1 + b / 100)
+            if r > 0 and prev > 10:
+                f *= (prev + r / 100 * 10.0) / (prev * (1 + r / 100))
+            if f < 0.97 and (op / prev - 1) < (f - 1) * 0.6:
+                for j in range(i):
+                    adj[j] *= f
+        return [c * a for (_, _, c), a in zip(bars, adj)]
+    except Exception:
+        return None
+
+
+def fetch_meetings(symbol):
+    """SCS board-meetings calendar for one symbol (the source the report already uses), as a list of dicts, or None if
+    unavailable (network off, error, or an empty answer -- every listed company has results meetings)."""
+    import os
+    if os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
+        return None
+    try:
+        import sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if os.path.join(root, "backend") not in sys.path:
+            sys.path.insert(0, os.path.join(root, "backend"))
+        import scs_announcements
+        df = scs_announcements.fetch_board_meetings(symbol)
+        return df.to_dict("records") if len(df) else None
+    except Exception:
+        return None
+
+
 def tags_for(closes_by_symbol, kse_closes):
-    """{symbol: {'high_1y', 'prior_crash', 'kse_trend'}} for every symbol given; never raises."""
+    """{symbol: {'high_1y', 'prior_crash', 'kse_trend'}} for every symbol given; never raises.
+    closes must already be bonus/rights-adjusted; None -> 'n/a' for that symbol's price tags."""
     k = kse_trend_tag(kse_closes)
     out = {}
     for s, c in (closes_by_symbol or {}).items():
-        out[s] = {"high_1y": one_year_high_tag(c), "prior_crash": prior_crash_tag(c), "kse_trend": k}
+        out[s] = {"high_1y": one_year_high_tag(c) if c is not None else NA,
+                  "prior_crash": prior_crash_tag(c) if c is not None else NA, "kse_trend": k}
     return out
