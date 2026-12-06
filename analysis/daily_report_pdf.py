@@ -65,7 +65,8 @@ MARKET_BEHAVIOUR_SUB = "Market Behaviour"
 STAGE_PILL = {1: "ENTRY TRIGGERED", 2: "FINAL WINDOW", 3: "BUILDING SHELF", 4: "FRESH IGNITION"}
 MARKET_BEHAVIOUR_TITLE = "Wyckoff Institutional Accumulation"
 WYCKOFF_V1_COLUMNS = [("Symbol", ["symbol"]), ("Company", ["company"]), ("Signal", ["signal"]),
-                      ("Score", ["score"]), ("Price", ["price"])]
+                      ("Score", ["score"]), ("Price", ["price"]),
+                      ("1Y High", ["high_1y"]), ("Prior Crash", ["prior_crash"]), ("KSE Trend", ["kse_trend"])]
 
 LONG_COLUMNS = [("Symbol", ["symbol"]), ("Company", ["company"]), ("Action", ["action"]), ("Date", ["date"]),
                 ("Stop", ["stop"]), ("Target", ["target"]), ("R:R", ["rr"])]
@@ -205,7 +206,9 @@ SHORT_TABS = [
 ]
 
 _SUBS = {"—": "-", "–": "-", "→": "->", "≥": ">=", "≤": "<=", "×": "x",
-         "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", "₨": "Rs", "•": "-"}
+         "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", "₨": "Rs", "•": "-",
+         # report_tags emoji -> text the latin-1 PDF font can draw
+         "✅ ": "YES ", "❌ ": "NO ", "⚠️ ": "(!) ", "⚠ ": "(!) ", "📈 ": "", "📉 ": ""}
 
 
 class ReadOnlyError(PermissionError):
@@ -394,6 +397,43 @@ def _candle_section(conn, names, session, sub, title, key, transform, side, empt
                     summary=[_count_line(disp, "action", "Action")])
 
 
+try:
+    from fire_engine.report_tags import NOTE as _TAGS_NOTE
+except Exception:
+    _TAGS_NOTE = ("Tags are research hypotheses (1-year-high breakouts did better and post-crash bases did worse "
+                  "historically), not buy or sell signals.")
+
+
+def _add_report_tags(conn, disp, wd):
+    """Display-only: add 1Y High / Prior Crash / KSE Trend to the Wyckoff 1.0 rows (data up to the scan date).
+    Never changes which rows are shown or their order; any failure leaves 'n/a'."""
+    for d in disp:
+        d.setdefault("high_1y", "n/a"); d.setdefault("prior_crash", "n/a"); d.setdefault("kse_trend", "n/a")
+    if not disp or not wd:
+        return
+    try:
+        from fire_engine import report_tags as rt
+        syms = sorted({d["symbol"] for d in disp if d.get("symbol")})
+        start = (datetime.strptime(wd, "%Y-%m-%d") - timedelta(days=420)).strftime("%Y-%m-%d")
+        ph = ",".join("?" * len(syms))
+        rows = _rows(conn, "SELECT symbol, substr(trade_date,1,10) AS d, open, close FROM daily_ohlc "
+                           f"WHERE symbol IN ({ph}) AND substr(trade_date,1,10) BETWEEN ? AND ? ORDER BY d",
+                     tuple(syms) + (start, wd))
+        bars = {s: [] for s in syms}
+        for r in rows:
+            bars.setdefault(r["symbol"], []).append((r["d"], r["open"] if r["open"] is not None else r["close"], r["close"]))
+        # tags use bonus/rights-adjusted closes (as in the research); no calendar -> n/a, never unadjusted prices
+        closes = {s: rt.adjusted_closes(b, rt.fetch_meetings(s)) for s, b in bars.items()}
+        krows = _rows(conn, "SELECT close FROM daily_ohlc WHERE UPPER(symbol) IN ('KSE100','KSE 100','KSE-100') "
+                            "AND substr(trade_date,1,10) <= ? ORDER BY trade_date", (wd,))
+        kse = [r["close"] for r in krows] or rt.fetch_kse_closes(wd)
+        tags = rt.tags_for(closes, kse)
+        for d in disp:
+            d.update(tags.get(d.get("symbol"), {}))
+    except Exception:
+        pass
+
+
 def _wyckoff_v1_section(conn, names, session_date, session):
     wd = session_date
     if wd is None:
@@ -410,10 +450,12 @@ def _wyckoff_v1_section(conn, names, session_date, session):
     disp = [{"symbol": r.get("symbol"), "company": names.get(r.get("symbol")) or "",
              "signal": str(r.get("signal_type")).upper(), "score": r.get("accumulation_score"),
              "price": prices.get(r.get("symbol"))} for r in hits]
+    _add_report_tags(conn, disp, wd)
     return _section("Patterns", MARKET_BEHAVIOUR_SUB, f"{MARKET_BEHAVIOUR_TITLE} (scan {wd or 'none'})", disp,
                     "wyckoff_accumulation (scan_date)",
                     note="WATCH = score 60-69, READY = 70-84, EXTREME = 85+. A pattern-strength score, "
                          "not a probability or profitability claim.",
+                    checklist=[_TAGS_NOTE] if disp else None,
                     spec=WYCKOFF_V1_COLUMNS, date=wd or "none",
                     empty="No WATCH/READY/EXTREME setups in the most recent completed daily batch.",
                     summary=[_count_line(disp, "signal", "Signal")])
@@ -1162,14 +1204,28 @@ def _texts(cols, rows):
 
 
 def _row_tints(cols, rows):
-    """Wyckoff 1.0 only: EXTREME rows soft crimson, READY rows soft amber. None = zebra."""
+    """Wyckoff 1.0 only: rows where all three research tags confirm are green; otherwise EXTREME rows soft crimson,
+    READY rows soft amber. None = zebra."""
     if "Signal" not in cols:
         return None
     out = []
     for r in rows:
         sig = str(r.get("Signal") or "").strip().upper()
+        if _tags_confirmed(r):
+            out.append(GREEN_CONFIRM_HEX)
+            continue
         out.append(CRIMSON_SOFT_HEX if sig == "EXTREME" else AMBER_SOFT_HEX if sig == "READY" else None)
     return out
+
+
+GREEN_CONFIRM_HEX = "#D7F2DC"
+
+
+def _tags_confirmed(r):
+    """Display only: all three research tags agree -- at the 1-year high, no prior crash (< 38%, base known),
+    KSE-100 trend up. Such Wyckoff 1.0 rows are shaded green; nothing else changes."""
+    hi, crash, kse = (str(r.get(k) or "") for k in ("1Y High", "Prior Crash", "KSE Trend"))
+    return hi.startswith("✅") and crash.startswith("—") and kse.startswith("📈")
 
 
 RECALC_FOOTER = "The level is recalculated after every close — check the updated figure each evening."

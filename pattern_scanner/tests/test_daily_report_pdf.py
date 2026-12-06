@@ -280,7 +280,9 @@ def test_wyckoff_v1_default_filter_is_watch_ready_extreme():
         assert [r["Symbol"] for r in sec["rows"]] == ["C", "A"]  # score desc from the query
         assert sec["rows"][1]["Signal"] == "READY" and sec["rows"][1]["Company"] == "Alpha"
         assert sec["rows"][1]["Price"] == 7.5
-        assert sec["columns"] == ["Symbol", "Company", "Signal", "Score", "Price"]
+        assert sec["columns"] == ["Symbol", "Company", "Signal", "Score", "Price", "1Y High", "Prior Crash", "KSE Trend"]
+        assert sec["rows"][1]["1Y High"] == "n/a" and sec["rows"][1]["KSE Trend"] == "n/a"  # 1 day of data -> n/a
+        assert "research hypotheses" in sec["checklist"][0]  # printed under the table
 
 
 def test_pdf_renders_wide_tables_landscape_and_text():
