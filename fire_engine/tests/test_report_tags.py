@@ -56,3 +56,16 @@ def test_bad_data_never_raises():
 def test_fetch_kse_offline_returns_empty(monkeypatch):
     monkeypatch.delenv("SUPPORT_SETUPS_NETWORK", raising=False)
     assert rt.fetch_kse_closes("2026-12-04") == []
+
+
+def test_green_row_only_when_all_three_tags_confirm():
+    import importlib.util, os
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sp = importlib.util.spec_from_file_location("rpt_tags_t", os.path.join(root, "analysis", "daily_report_pdf.py"))
+    rpt = importlib.util.module_from_spec(sp); sp.loader.exec_module(rpt)
+    cols = ["Symbol", "Signal", "1Y High", "Prior Crash", "KSE Trend"]
+    ok = {"Signal": "READY", "1Y High": "✅ At 1Y high", "Prior Crash": "— 20%", "KSE Trend": "📈 Up"}
+    rows = [ok, dict(ok, **{"Prior Crash": "⚠️ 40% crash"}), dict(ok, **{"KSE Trend": "📉 Down"}),
+            dict(ok, **{"1Y High": "❌ 10% below"}), dict(ok, **{"Prior Crash": "n/a"})]
+    t = rpt._row_tints(cols, rows)
+    assert t[0] == rpt.GREEN_CONFIRM_HEX and all(x != rpt.GREEN_CONFIRM_HEX for x in t[1:])

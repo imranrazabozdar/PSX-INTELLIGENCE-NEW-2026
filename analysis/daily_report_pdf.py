@@ -1202,14 +1202,28 @@ def _texts(cols, rows):
 
 
 def _row_tints(cols, rows):
-    """Wyckoff 1.0 only: EXTREME rows soft crimson, READY rows soft amber. None = zebra."""
+    """Wyckoff 1.0 only: rows where all three research tags confirm are green; otherwise EXTREME rows soft crimson,
+    READY rows soft amber. None = zebra."""
     if "Signal" not in cols:
         return None
     out = []
     for r in rows:
         sig = str(r.get("Signal") or "").strip().upper()
+        if _tags_confirmed(r):
+            out.append(GREEN_CONFIRM_HEX)
+            continue
         out.append(CRIMSON_SOFT_HEX if sig == "EXTREME" else AMBER_SOFT_HEX if sig == "READY" else None)
     return out
+
+
+GREEN_CONFIRM_HEX = "#D7F2DC"
+
+
+def _tags_confirmed(r):
+    """Display only: all three research tags agree -- at the 1-year high, no prior crash (< 38%, base known),
+    KSE-100 trend up. Such Wyckoff 1.0 rows are shaded green; nothing else changes."""
+    hi, crash, kse = (str(r.get(k) or "") for k in ("1Y High", "Prior Crash", "KSE Trend"))
+    return hi.startswith("✅") and crash.startswith("—") and kse.startswith("📈")
 
 
 RECALC_FOOTER = "The level is recalculated after every close — check the updated figure each evening."
