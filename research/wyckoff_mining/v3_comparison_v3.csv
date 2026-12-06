@@ -1,0 +1,37 @@
+pattern,period,trades,win,avgR
+V3 (all),dev,411,52.06812652068127,0.1470002632521652
+V3 regime UP,dev,379,54.61741424802111,0.17984263386042312
+V3 regime DOWN,dev,23,26.08695652173913,-0.21012445192002008
+V3 + prior_decline <=-38,dev,24,41.66666666666667,-0.05358365030731632
+V3 + prior_decline <=-38 | UP,dev,22,40.909090909090914,-0.04960828320810018
+V3 + prior_decline <=-38 | DOWN,dev,2,50.0,-0.09731268839869389
+V3 + overhead_supply[250] <=0,dev,230,54.347826086956516,0.17424595186082048
+V3 + overhead_supply[250] <=0 | UP,dev,224,55.35714285714286,0.18133993834817744
+V3 + overhead_supply[250] <=0 | DOWN,dev,6,16.666666666666664,-0.09059621033383729
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,dev,224,55.35714285714286,0.18133993834817744
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0 | UP,dev,224,55.35714285714286,0.18133993834817744
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0 | DOWN,dev,0,,
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1,dev,230,54.347826086956516,0.17424595186082048
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1 | UP,dev,224,55.35714285714286,0.18133993834817744
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1 | DOWN,dev,6,16.666666666666664,-0.09059621033383729
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3]",dev,41,65.85365853658537,0.236927876381099
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3] | UP",dev,40,67.5,0.24293829402884887
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3] | DOWN",dev,1,0.0,-0.0034888295288974
+V3 (all),OOS,357,46.49859943977591,0.0974147338495344
+V3 regime UP,OOS,343,46.06413994169096,0.0851858923630776
+V3 regime DOWN,OOS,14,57.14285714285714,0.397021350267726
+V3 + prior_decline <=-38,OOS,11,27.27272727272727,-0.1525608564585111
+V3 + prior_decline <=-38 | UP,OOS,9,22.22222222222222,-0.16805987020075736
+V3 + prior_decline <=-38 | DOWN,OOS,2,50.0,-0.082815294618403
+V3 + overhead_supply[250] <=0,OOS,233,48.927038626609445,0.10254584589113686
+V3 + overhead_supply[250] <=0 | UP,OOS,229,48.47161572052402,0.09956599769564131
+V3 + overhead_supply[250] <=0 | DOWN,OOS,4,75.0,0.27314215508325695
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,OOS,229,48.47161572052402,0.09956599769564131
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0 | UP,OOS,229,48.47161572052402,0.09956599769564131
+V3 + kse_sma50_gt_200 & overhead_supply[250] =1 & <=0 | DOWN,OOS,0,,
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1,OOS,233,48.927038626609445,0.10254584589113686
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1 | UP,OOS,229,48.47161572052402,0.09956599769564131
+V3 + overhead_supply[250] & vol_mean_vs250[250] <=0 & =1 | DOWN,OOS,4,75.0,0.27314215508325695
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3]",OOS,42,50.0,0.18326923208568696
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3] | UP",OOS,42,50.0,0.18326923208568696
+"V3 + overhead_supply[250] & prior_rally <=0 & (13.8,27.3] | DOWN",OOS,0,,

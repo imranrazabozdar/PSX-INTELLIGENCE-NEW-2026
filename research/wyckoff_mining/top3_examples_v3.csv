@@ -1,0 +1,31 @@
+pattern,symbol,event_date,period,label
+prior_decline <=-38,TSBL,2026-07-20,OOS,WIN
+prior_decline <=-38,MIRKS,2026-04-21,OOS,WIN
+prior_decline <=-38,NPL,2023-07-12,dev,WIN
+prior_decline <=-38,TRG,2022-07-29,dev,WIN
+prior_decline <=-38,SSML,2023-07-03,dev,WIN
+prior_decline <=-38,DCL,2023-07-11,dev,FAIL
+prior_decline <=-38,IMS,2026-04-22,OOS,FAIL
+prior_decline <=-38,ISL,2025-06-03,dev,FAIL
+prior_decline <=-38,RPL,2026-04-28,OOS,FAIL
+prior_decline <=-38,AKBL,2026-05-06,OOS,FAIL
+overhead_supply[250] <=0,HIFA,2025-07-22,OOS,WIN
+overhead_supply[250] <=0,FATIMA,2025-07-18,OOS,WIN
+overhead_supply[250] <=0,BAFL,2025-07-11,OOS,WIN
+overhead_supply[250] <=0,DGKC,2023-11-02,dev,WIN
+overhead_supply[250] <=0,SPEL,2024-07-11,dev,WIN
+overhead_supply[250] <=0,PSX,2023-12-05,dev,FAIL
+overhead_supply[250] <=0,POWER,2025-04-22,dev,FAIL
+overhead_supply[250] <=0,BAFL,2024-11-27,dev,FAIL
+overhead_supply[250] <=0,DEL,2025-10-24,OOS,FAIL
+overhead_supply[250] <=0,TCORP,2025-12-03,OOS,FAIL
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,HIFA,2025-07-22,OOS,WIN
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,FATIMA,2025-07-18,OOS,WIN
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,BAFL,2025-07-11,OOS,WIN
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,DGKC,2023-11-02,dev,WIN
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,SPEL,2024-07-11,dev,WIN
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,HMB,2024-07-08,dev,FAIL
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,NCL,2026-01-19,OOS,FAIL
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,CLOV,2024-12-06,dev,FAIL
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,DSIL,2025-11-24,OOS,FAIL
+kse_sma50_gt_200 & overhead_supply[250] =1 & <=0,MLCF,2025-05-05,dev,FAIL
