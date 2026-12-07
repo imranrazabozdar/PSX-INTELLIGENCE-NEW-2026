@@ -1,24 +1,25 @@
 """report_events.py -- the daily report's "Events (+/-10d)" column. Display only; never changes a scanner.
 
-For every symbol shown in the report it lists:
-  * board meetings (results / dividends) held in the last 10 days or announced for a future date, and
-    ex-dates inside that window -- from the SCS board-meeting calendar the report already uses;
-  * other company announcements (material information, notices, ...) published in the last 10 days, from the
-    facts-only `source_items` rows the Investify ingester stores (docs/SOURCE_PERMISSION_LOG.md, PILOT-2026-11-09-04).
-    That table is only as fresh as the ingester's last run; missing table -> silently skipped.
+For every symbol shown in the report, from SCS (www.scstrade.com) only:
+  * company announcements filed in the last 10 days (material information, results, shareholder meetings, ...)
+    and board meetings announced for a future date -- SCS company-snapshot "Recent Announcements" table;
+  * board meetings held in the last 10 days and ex-dates in the window -- SCS board-meeting calendar.
 
-Never raises: any failure leaves the cell as 'n/a' (calendar unavailable) or '-' (nothing found).
+Never raises: if both SCS reads fail the cell is 'n/a'; nothing found is '-'.
 """
-import json
+import re
 import time
 from datetime import date, datetime, timedelta
 
 WINDOW = 10
 NONE = "-"
 NA = "n/a"
-NOTE = ("Events (+/-10d): board meetings / results held in the last 10 days or announced ahead (SCS calendar), "
-        "ex-dates in that window, and company announcements filed in the last 10 days (stored announcement feed). "
-        "'-' = none found; 'n/a' = calendar unavailable. Check the PSX announcement itself before acting.")
+NOTE = ("Events (+/-10d): company announcements filed in the last 10 days (material information, results, meetings), "
+        "board meetings held in that window or announced ahead ('upcoming'), and ex-dates - from SCS (scstrade.com). "
+        "'-' = none found; 'n/a' = SCS unavailable. Read the PSX filing itself before acting.")
+_AT = re.compile(r"\bat (\d{1,2}-[A-Za-z]{3}-\d{4})")
+SHORT = {"Material Information": "Material info", "Financial Result": "Results", "Shareholder Meetings": "AGM/EGM",
+         "Board Meetings": "BM"}
 
 
 def _d(x):
@@ -34,16 +35,15 @@ def _md(d):
 
 
 def meeting_events(meetings, session):
-    """Board-meeting / ex-date items for one symbol. meetings: list of dicts (scs_announcements columns) or None."""
+    """Calendar items: board meetings held in the last 10 days or upcoming, ex-dates from 10 days back onward."""
     if meetings is None:
         return None
     lo, out = session - timedelta(days=WINDOW), []
     for m in meetings:
         md, ex = _d(m.get("meeting_date")), _d(m.get("ex_date"))
-        per = str(m.get("period") or "").strip()
-        tag = f"BM {per}".strip()
+        tag = f"BM {str(m.get('period') or '').strip()}".strip()
         if md and md > session:
-            out.append((md, f"{tag} {_md(md)} (upcoming)"))
+            out.append((md, f"BM {_md(md)} (upcoming)"))
         elif md and md >= lo:
             out.append((md, f"{tag} {_md(md)}"))
         if ex and ex >= lo:
@@ -51,68 +51,48 @@ def meeting_events(meetings, session):
     return out
 
 
-def announcement_events(rows, session):
-    """Stored announcement rows (event_date, title, source_metadata_json) for one symbol in the last 10 days."""
+def announcement_events(anns, session):
+    """SCS 'Recent Announcements' rows: filed in the last 10 days, plus any future meeting date they announce."""
+    if anns is None:
+        return None
     lo, out = session - timedelta(days=WINDOW), []
-    for r in rows or []:
-        d = _d(r.get("event_date"))
-        if not d or d < lo or d > session + timedelta(days=1):
-            continue
-        cat = ""
-        try:
-            cat = json.loads(r.get("source_metadata_json") or "{}").get("category") or ""
-        except ValueError:
-            pass
-        title = str(r.get("title") or "").strip()
-        label = cat or title[:40]
-        if label:
-            out.append((d, f"{label} {_md(d)}"))
+    for a in anns:
+        typ, d, desc = a.get("type") or "", _d(a.get("date")), a.get("description") or ""
+        at = _AT.search(desc)
+        if at:
+            try:
+                md = datetime.strptime(at.group(1), "%d-%b-%Y").date()
+                if md > session:
+                    out.append((md, f"BM {_md(md)} (upcoming)" if "Board" in typ else f"{SHORT.get(typ, typ)} {_md(md)} (upcoming)"))
+                    continue
+            except ValueError:
+                pass
+        if d and lo <= d <= session + timedelta(days=1) and "Board" not in typ:
+            out.append((d, f"{SHORT.get(typ, typ)} {_md(d)}"))
     return out
 
 
 def cell(meeting_items, ann_items):
-    if meeting_items is None and not ann_items:
+    if meeting_items is None and ann_items is None:
         return NA
-    items = sorted(set((meeting_items or []) + (ann_items or [])), key=lambda x: x[0], reverse=True)
-    seen, txt = set(), []
-    for _, t in items:
-        if t not in seen:
-            seen.add(t)
-            txt.append(t)
-    return "; ".join(txt[:3]) + (f" (+{len(txt) - 3})" if len(txt) > 3 else "") if txt else NONE
+    items = sorted((meeting_items or []) + (ann_items or []), key=lambda x: x[0], reverse=True)
+    txt = list(dict.fromkeys(t for _, t in items))
+    if not txt:
+        return NONE
+    return "; ".join(txt[:3]) + (f" (+{len(txt) - 3})" if len(txt) > 3 else "")
 
 
-def stored_announcements(conn, session):
-    """{TICKER: [rows]} from source_items for the window; {} if the table is missing or the read fails."""
-    try:
-        lo = (session - timedelta(days=WINDOW)).isoformat()
-        cur = conn.execute("SELECT event_date, title, source_metadata_json FROM source_items "
-                           "WHERE document_type='announcement' AND event_date >= ?", (lo,))
-        out = {}
-        for r in cur.fetchall():
-            r = dict(r) if not isinstance(r, dict) else r
-            try:
-                t = (json.loads(r.get("source_metadata_json") or "{}").get("ticker") or "").upper()
-            except ValueError:
-                t = ""
-            if t:
-                out.setdefault(t, []).append(r)
-        return out
-    except Exception:
-        return {}
-
-
-def events_for(symbols, session, conn=None, fetch=None, pause=0.3):
-    """{SYMBOL: cell text}. fetch(symbol) -> list of meeting dicts or None (report_tags.fetch_meetings)."""
+def events_for(symbols, session, fetch=None, fetch_ann=None, pause=0.5):
+    """{SYMBOL: cell text}. fetch(symbol) -> calendar rows or None; fetch_ann(symbol) -> announcement rows or None."""
     session = session if isinstance(session, date) else _d(session)
-    ann = stored_announcements(conn, session) if conn is not None else {}
     out = {}
     for i, s in enumerate(sorted(set(x.upper() for x in symbols if x))):
         try:
-            if fetch and pause and i:
+            if pause and i:
                 time.sleep(pause)
             m = fetch(s) if fetch else None
-            out[s] = cell(meeting_events(m, session), announcement_events(ann.get(s), session))
+            a = fetch_ann(s) if fetch_ann else None
+            out[s] = cell(meeting_events(m, session), announcement_events(a, session))
         except Exception:
             out[s] = NA
     return out
