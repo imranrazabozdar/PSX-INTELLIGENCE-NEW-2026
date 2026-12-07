@@ -24,6 +24,22 @@ RETRY_AFTER_FAILURE_SECONDS = 3600
 
 _MEM = {"map": None, "ts": 0.0}
 
+# Company renames the PSX directory may not show yet. The ticker stays as the data key (price history and the
+# watchlist keep working); only the displayed name changes. Owner-requested, 2026-12-07.
+NAME_OVERRIDES = {
+    "LOTCHEM": "Noventra Limited (formerly Lotte Chemical Pakistan)",
+}
+
+
+def _apply_overrides(m):
+    if not m:
+        return m
+    for sym, nm in NAME_OVERRIDES.items():
+        row = dict(m.get(sym) or {})
+        row["name"] = nm
+        m[sym] = row
+    return m
+
 
 def _fetch():
     r = requests.get(f"{PSX}/symbols", headers=HEAD, timeout=15)
@@ -47,7 +63,7 @@ def load(force=False):
     if not force and _MEM["map"] is not None and (now - _MEM["ts"]) < TTL_SECONDS:
         return _MEM["map"]
     try:
-        m = _fetch()
+        m = _apply_overrides(_fetch())
         _MEM["map"] = m
         _MEM["ts"] = now
         try:
@@ -64,7 +80,7 @@ def load(force=False):
         try:
             with open(CACHE_PATH, encoding="utf-8") as f:
                 cached = json.load(f)
-            _MEM["map"] = cached["map"]
+            _MEM["map"] = _apply_overrides(cached["map"])
             _MEM["ts"] = retry_ts
             return _MEM["map"]
         except Exception:

@@ -141,6 +141,10 @@ def adjusted_closes(bars, meetings):
         return None
 
 
+# Old ticker -> the ticker the SCS calendar now files it under (price history stays under the old ticker).
+CALENDAR_ALIASES = {"LOTCHEM": "NOVENTRA"}  # renamed Noventra Limited, effective 5 Oct 2026
+
+
 def fetch_meetings(symbol):
     """SCS board-meetings calendar for one symbol (the source the report already uses), as a list of dicts, or None if
     unavailable (network off, error, or an empty answer -- every listed company has results meetings)."""
@@ -153,7 +157,7 @@ def fetch_meetings(symbol):
         if os.path.join(root, "backend") not in sys.path:
             sys.path.insert(0, os.path.join(root, "backend"))
         import scs_announcements
-        df = scs_announcements.fetch_board_meetings(symbol)
+        df = scs_announcements.fetch_board_meetings(CALENDAR_ALIASES.get(str(symbol).upper(), symbol))
         return df.to_dict("records") if len(df) else None
     except Exception:
         return None
