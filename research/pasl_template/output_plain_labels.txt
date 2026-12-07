@@ -1,0 +1,36 @@
+PASL event present: 1
+            f1        f2       f3        f4        f5   f6 label    ret
+2380  6.091616  0.243243  0.80106  0.686071  0.670447  0.5  FAIL -0.105
+
+==== DEV
+Arm1 random (same months): n=6381 win= 17.0% fail= 36.6% avg= +0.06% CI[-0.20,+0.38]
+Arm2 base+RVOL breakout:   n=1125 win= 19.6% fail= 42.1% avg= -0.11% CI[-0.87,+0.58]
+Arm3 s5 top20%:             n= 225 win= 15.6% fail= 41.3% avg= -1.03% CI[-2.60,+0.36]
+     s5 rest:               n= 897 win= 20.6% fail= 42.4% avg= +0.10% CI[-0.70,+0.89]
+Arm3 s6 top20%:             n=  70 win= 20.0% fail= 40.0% avg= +0.26% CI[-2.31,+3.21]
+     s6 rest:               n= 279 win= 26.9% fail= 50.9% avg= +0.82% CI[-0.64,+2.47]
+
+==== OOS
+Arm1 random (same months): n=3924 win= 15.3% fail= 37.2% avg= -0.47% CI[-0.79,-0.12]
+Arm2 base+RVOL breakout:   n= 565 win= 17.3% fail= 38.9% avg= -0.26% CI[-1.25,+0.72]
+Arm3 s5 top20%:             n=  72 win= 15.3% fail= 48.6% avg= -2.14% CI[-4.48,+0.80]
+     s5 rest:               n= 493 win= 17.6% fail= 37.5% avg= +0.01% CI[-1.07,+1.19]
+Arm3 s6 top20%:             n=  82 win= 15.9% fail= 41.5% avg= -1.46% CI[-3.70,+0.68]
+     s6 rest:               n= 450 win= 17.8% fail= 36.7% avg= +0.14% CI[-0.87,+1.17]
+
+Placebo s5: obs top mean -2.14% vs random-20%-subset mean -0.29%, p=0.929
+
+Placebo s6: obs top mean -1.46% vs random-20%-subset mean -0.13%, p=0.872
+
+--- OOS splits (s5 top vs rest)
+KSE up    top: n=  62 win= 17.7% fail= 46.8% avg= -1.50% CI[-4.05,+1.66]
+          rest: n= 474 win= 17.7% fail= 37.3% avg= -0.02% CI[-1.10,+1.18]
+KSE down  top: n=  10 win=  0.0% fail= 60.0% avg= -6.16% CI[-9.39,-2.48]
+          rest: n=  19 win= 15.8% fail= 42.1% avg= +0.79% CI[-5.18,+5.93]
+<Rs10     top: n=  16 win= 12.5% fail= 75.0% avg= -5.76% CI[-10.16,-0.63]
+          rest: n=  78 win= 17.9% fail= 59.0% avg= -1.99% CI[-4.84,+1.43]
+>=Rs10    top: n=  56 win= 16.1% fail= 41.1% avg= -1.11% CI[-3.93,+2.12]
+          rest: n= 415 win= 17.6% fail= 33.5% avg= +0.39% CI[-0.66,+1.46]
+
+--- OOS top s5 concentration: {'JSCL': 3, 'SYM': 2, 'BBFL': 2, 'FCEPL': 2, 'SHNI': 2}
+lock sensitivity: events flagged differently by step schedule: 0
