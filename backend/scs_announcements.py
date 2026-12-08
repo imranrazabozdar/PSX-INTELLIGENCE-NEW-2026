@@ -62,6 +62,29 @@ def fetch_board_meetings(symbol, timeout=30):
     return pd.DataFrame(out, columns=COLUMNS)
 
 
+BM_URL = "https://www.scstrade.com/MarketStatistics/MS_BoardMeetings.aspx/chartact"
+
+
+def fetch_upcoming_board_meetings(timeout=60):
+    """SCS 'Board Meetings' page, all companies (one POST): upcoming and just-held meetings of any purpose
+    (results, dividends, rights, other business). {SYMBOL: [ISO dates]}; failure -> None."""
+    try:
+        r = requests.post(BM_URL, json={"par": ""}, headers=_HEADERS, timeout=timeout)
+        r.raise_for_status()
+        rows = r.json().get("d") or []
+    except Exception:
+        return None
+    out = {}
+    for x in rows:
+        d = _ms_date(x.get("bm_date"))
+        sym = (x.get("company_code") or "").strip().upper()
+        if d and sym:
+            out.setdefault(sym, [])
+            if d not in out[sym]:
+                out[sym].append(d)
+    return out
+
+
 SNAPSHOT_URL = "https://www.scstrade.com/stockscreening/SS_CompanySnapShot.aspx"
 _ROW = re.compile(r"<tr[^>]*>\s*<td>(.*?)</td>\s*<td>(\d{1,2}-[A-Za-z]{3}-\d{4})</td>\s*<td>(.*?)</td>", re.S)
 _TAG = re.compile(r"<[^>]+>")
