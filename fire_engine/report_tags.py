@@ -186,6 +186,26 @@ def fetch_announcements(symbol):
         return None
 
 
+def fetch_upcoming_meetings():
+    """{SYMBOL: [dates]} from the SCS all-companies board-meetings list, keyed by report ticker; {} if unavailable."""
+    import os
+    if os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
+        return {}
+    try:
+        import sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if os.path.join(root, "backend") not in sys.path:
+            sys.path.insert(0, os.path.join(root, "backend"))
+        import scs_announcements
+        m = scs_announcements.fetch_upcoming_board_meetings() or {}
+        for old, new in CALENDAR_ALIASES.items():
+            if new in m:
+                m[old] = m[new]
+        return m
+    except Exception:
+        return {}
+
+
 def tags_for(closes_by_symbol, kse_closes):
     """{symbol: {'high_1y', 'prior_crash', 'kse_trend'}} for every symbol given; never raises.
     closes must already be bonus/rights-adjusted; None -> 'n/a' for that symbol's price tags."""

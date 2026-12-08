@@ -76,3 +76,9 @@ def test_lotchem_alias_for_both_scs_reads(monkeypatch):
     rt.fetch_meetings("LOTCHEM")
     rt.fetch_announcements("LOTCHEM")
     assert seen == ["NOVENTRA", "NOVENTRA"]
+
+
+def test_upcoming_list_adds_non_results_meeting():
+    ev = rev.events_for(["LOADS", "OGDC"], S, fetch=lambda s: [], fetch_ann=lambda s: [], pause=0,
+                        upcoming={"LOADS": ["2026-12-15", "2026-11-01"]})
+    assert ev == {"LOADS": "BM 15 Dec (upcoming)", "OGDC": rev.NONE}

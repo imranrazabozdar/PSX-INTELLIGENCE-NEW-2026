@@ -73,7 +73,12 @@ def cell(meeting_items, ann_items):
     return "; ".join(txt[:3]) + (f" (+{len(txt) - 3})" if len(txt) > 3 else "")
 
 
-def events_for(symbols, session, fetch=None, fetch_ann=None, pause=0.5, workers=4):
+def upcoming_events(dates, session):
+    """Dates from the SCS all-companies board-meetings list (any purpose), shown when still ahead."""
+    return [(d, f"BM {_md(d)} (upcoming)") for d in (_d(x) for x in dates or []) if d and d > session]
+
+
+def events_for(symbols, session, fetch=None, fetch_ann=None, pause=0.5, workers=4, upcoming=None):
     """{SYMBOL: cell text}. fetch(symbol) -> calendar rows or None; fetch_ann(symbol) -> announcement rows or None.
     A few symbols are fetched at once (each worker pauses between its requests) to keep the run short but polite."""
     from concurrent.futures import ThreadPoolExecutor
@@ -85,7 +90,11 @@ def events_for(symbols, session, fetch=None, fetch_ann=None, pause=0.5, workers=
                 time.sleep(pause)
             m = fetch(s) if fetch else None
             a = fetch_ann(s) if fetch_ann else None
-            return s, cell(meeting_events(m, session), announcement_events(a, session))
+            me = meeting_events(m, session)
+            up = upcoming_events((upcoming or {}).get(s), session)
+            if up:
+                me = (me or []) + up
+            return s, cell(me, announcement_events(a, session))
         except Exception:
             return s, NA
 

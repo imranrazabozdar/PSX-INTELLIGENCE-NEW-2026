@@ -968,7 +968,8 @@ def _add_events_column(conn, session, sections):
         syms = {str(r.get("Symbol") or "").upper() for _, _, rows in tables for r in rows} - {""}
         if not syms:
             return
-        ev = rev.events_for(syms, session, fetch=rt.fetch_meetings, fetch_ann=rt.fetch_announcements)
+        ev = rev.events_for(syms, session, fetch=rt.fetch_meetings, fetch_ann=rt.fetch_announcements,
+                            upcoming=rt.fetch_upcoming_meetings())
     except Exception:
         return
     noted = False
@@ -1504,8 +1505,48 @@ def render_pdf(path, session_date, sections, generated_at=None):
         # Wide tables: Symbol, Price, Last Candle and numeric columns never wrap (304.22, EXTREME, READY stay whole).
         keep_line = [wide and (h in NOWRAP_COLUMNS or h in ("Price", "Last Candle") or numeric[i])
                      for i, h in enumerate(headers)]
-        data = [[Paragraph(_esc(_safe(h)), (hcell_w_r if numeric[i] else hcell_w) if wide
-                           else (hcell_r if numeric[i] else hcell)) for i, h in enumerate(headers)]]
+        # Column widths: every column is at least as wide as its longest unbreakable piece -- the longest header
+        # word, the longest word of a text cell, the whole of a number / date / symbol / badge -- so nothing breaks
+        # mid-word ("Compressio n", "6,93 7"). If those minimums do not fit the page, the table's font is scaled
+        # down (not below 5pt) instead of breaking words; spare width goes to the wrappable text columns.
+        base = 6.8 if wide else 7.2
+        lr = 3 if wide else 6
+        whole = [nowrap or h in NOWRAP_COLUMNS or keep_line[i] or numeric[i] for i, h in enumerate(headers)]
+        samples = [[row[i] for row in texts[:300]] or [""] for i in range(len(headers))]
+
+        def minimums(fs, pad):
+            out = []
+            for i, h in enumerate(headers):
+                hw = max((stringWidth(w_, "Helvetica-Bold", fs) for w_ in _safe(h).split()), default=0)
+                sm = samples[i]
+                if h in BADGE_COLUMNS and any(badge_style(t_) for t_ in sm):
+                    cw = max(stringWidth(t_, "Helvetica-Bold", 6.8) + 17 for t_ in sm)
+                elif whole[i]:
+                    cw = max(stringWidth(t_, "Helvetica", fs) for t_ in sm)
+                else:
+                    cw = max(max((stringWidth(w_, "Helvetica", fs) for w_ in t_.split()), default=0) for t_ in sm)
+                out.append(max(hw, cw) + 2 * pad + 1)
+            return out
+
+        fs, mins = base, minimums(base, lr)
+        if sum(mins) > width:
+            fs = max(5.0, base * width / sum(mins))
+            lr = 2
+            mins = minimums(fs, lr)
+        if sum(mins) > width:  # last resort: still too many columns even at 5pt
+            widths = [m * width / sum(mins) for m in mins]
+        else:
+            weights = [min(max(max(len(t_) for t_ in samples[i]), 6), 40) for i in range(len(headers))]
+            flex = [i for i in range(len(headers)) if not whole[i]] or list(range(len(headers)))
+            ftot = float(sum(weights[i] for i in flex)) or 1.0
+            spare = width - sum(mins)
+            widths = [mins[i] + (spare * weights[i] / ftot if i in flex else 0) for i in range(len(headers))]
+        lead = round(fs * 1.24, 2)
+        st_c = ParagraphStyle("c_dyn", parent=cell, fontSize=fs, leading=lead)
+        st_cr = ParagraphStyle("cr_dyn", parent=st_c, alignment=TA_RIGHT)
+        st_h = ParagraphStyle("h_dyn", parent=hcell, fontSize=fs, leading=lead)
+        st_hr = ParagraphStyle("hr_dyn", parent=st_h, alignment=TA_RIGHT)
+        data = [[Paragraph(_esc(_safe(h)), st_hr if numeric[i] else st_h) for i, h in enumerate(headers)]]
         for row in texts:
             out = []
             for i, h in enumerate(headers):
@@ -1513,59 +1554,21 @@ def render_pdf(path, session_date, sections, generated_at=None):
                 pair = badge_style(txt) if h in BADGE_COLUMNS else None
                 if pair:
                     out.append(_Pill(txt, colors.HexColor(pair[0]), colors.HexColor(pair[1])))
-                elif nowrap or h in NOWRAP_COLUMNS or keep_line[i]:
+                elif whole[i]:
                     out.append(txt)
-                elif wide:
-                    out.append(Paragraph(_esc(txt), cell_w_r if numeric[i] else cell_w))
                 else:
-                    out.append(Paragraph(_esc(txt), cell_r if numeric[i] else cell))
+                    out.append(Paragraph(_esc(txt), st_cr if numeric[i] else st_c))
             data.append(out)
-        weights = []
-        for i, h in enumerate(headers):
-            longest = max([len(row[i]) for row in texts[:300]] + [min(len(h), 14)])
-            weights.append(min(max(longest, 6), 40))
-        if wide:
-            # Pinned columns (Symbol, Company, Price, numbers, badges) get the width of their longest value, so they
-            # never wrap. Other text columns get at least their longest word, so no word or number breaks mid-way.
-            pinned, minw = {"Symbol": 62.0, "Company": 120.0}, {}
-            for i, h in enumerate(headers):
-                if h in pinned:
-                    continue
-                samples = [row[i] for row in texts[:300]] or [""]
-                # Headers may wrap only between words: every column is at least as wide as its longest header word.
-                head_word = max(stringWidth(w_, "Helvetica-Bold", 6.8) for w_ in h.split()) + 6
-                if h in BADGE_COLUMNS and any(badge_style(t_) for t_ in samples):
-                    pinned[h] = max(max(stringWidth(t_, "Helvetica-Bold", 6.8) + 17 for t_ in samples) + 6, head_word)
-                elif keep_line[i]:
-                    pinned[h] = max(max(stringWidth(t_, "Helvetica", 6.8) for t_ in samples) + 6, head_word)
-                else:
-                    longest = max(max((stringWidth(w_, "Helvetica", 6.8) for w_ in t_.split()), default=0)
-                                  for t_ in samples)
-                    minw[h] = max(longest + 6, head_word)
-            rest = width - sum(pinned.values()) - sum(minw.values())
-            if rest < 0:  # too many columns for one line each: scale every column down evenly
-                k = width / (sum(pinned.values()) + sum(minw.values()))
-                pinned = {h: w * k for h, w in pinned.items()}
-                minw = {h: w * k for h, w in minw.items()}
-                rest = 0.0
-            flex_total = float(sum(w for w, h in zip(weights, headers) if h in minw)) or 1.0
-            widths = [pinned[h] if h in pinned else
-                      minw[h] + rest * w / flex_total for w, h in zip(weights, headers)]
-        else:
-            total = float(sum(weights))
-            widths = [max(width * w / total, 28) for w in weights]
-            scale = width / sum(widths)
-            widths = [w * scale for w in widths]
         t = Table(data, colWidths=widths, repeatRows=1)
         # Long tables use tighter rows so a 28-row table plus its title and disclaimer fit one landscape page.
         pad = 4 if wide else 1.0 if len(texts) > 20 else 3.2
         style = [("BACKGROUND", (0, 0), (-1, 0), NAVY),
                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                  ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                 ("FONTSIZE", (0, 1), (-1, -1), 6.8 if wide else 7.2),
+                 ("FONTSIZE", (0, 1), (-1, -1), fs),
                  ("TOPPADDING", (0, 0), (-1, -1), pad),
                  ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
-                 ("LEFTPADDING", (0, 0), (-1, -1), 3 if wide else 6), ("RIGHTPADDING", (0, 0), (-1, -1), 3 if wide else 6),
+                 ("LEFTPADDING", (0, 0), (-1, -1), lr), ("RIGHTPADDING", (0, 0), (-1, -1), lr),
                  ("LINEBELOW", (0, 0), (-1, -1), 0.25, RULE)]
         for idx in separators:
             style.append(("LINEAFTER", (idx, 0), (idx, -1), 1.5, colors.HexColor("#CBD5E1")))
