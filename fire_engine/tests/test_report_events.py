@@ -22,7 +22,7 @@ def test_announcements_recent_and_announced_meeting():
             {"type": "Board Meetings", "date": "2026-11-19", "description": "Board Meeting at 08-Dec-2026"},
             {"type": "Shareholder Meetings", "date": "2026-11-06", "description": "Notice of AGM"}]
     c = rev.cell([], rev.announcement_events(anns, S))
-    assert c == "BM 08 Dec (upcoming); Material info 30 Nov"
+    assert c == "Material info 30 Nov"  # 19 Nov notice is outside the window; its 08-Dec date is not trusted
 
 
 def test_same_meeting_from_both_sources_shown_once():
