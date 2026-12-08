@@ -171,7 +171,7 @@ def fetch_meetings(symbol):
 
 
 def fetch_announcements(symbol):
-    """SCS company-snapshot 'Recent Announcements' for one symbol (list of dicts), or None if unavailable."""
+    """Investify company-announcements facts for one symbol (owner-approved 2026-12-08), or None if unavailable."""
     import os
     if os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
         return None
@@ -180,8 +180,8 @@ def fetch_announcements(symbol):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         if os.path.join(root, "backend") not in sys.path:
             sys.path.insert(0, os.path.join(root, "backend"))
-        import scs_announcements
-        return scs_announcements.fetch_recent_announcements(CALENDAR_ALIASES.get(str(symbol).upper(), symbol))
+        import investify_company
+        return investify_company.fetch_company_announcements(CALENDAR_ALIASES.get(str(symbol).upper(), symbol))
     except Exception:
         return None
 

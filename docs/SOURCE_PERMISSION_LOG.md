@@ -143,3 +143,15 @@ Owner authorised a read-only probe for the dedicated announcements page and its 
 - **Sources used:** KHistocks `POST /ajax/mts_rates` and `/ajax/mfs_rates` (month per request; robots.txt has no restriction), SCSTrade `POST /FIPILIPI.aspx/loadfipisector` (+ optional `loadfipi`/`loadlipi`), one day per request. KHistocks `ajax/fipi_sectors` was not used (302 without a browser session; Referer not spoofed).
 - **Conditions:** honest UA, no spoofed headers, single-threaded, random 1.5-3.0 s delay, 3 attempts with backoff, stop on 401/403/429/503 or challenge page. Script: `scripts/fetch_nccpl_research_data.py`.
 - **Storage:** raw CSVs under `data/nccpl/` (git-ignored); research outputs only. Not available: VAR margins, Top-15 financees/financiers, NCCPL Force Release report.
+
+## DAILY-2026-12-08 — Investify company announcements for the daily report (OWNER APPROVAL)
+
+- **Decision:** repository owner, in-session, 2026-12-08: "get them from investify through my approval, one time
+  fetching of data per day as polite requests at day end when report is compiled." Scope: the daily report's
+  Events (+/-10d) column only (`backend/investify_company.py`, called from `fire_engine/report_tags.fetch_announcements`).
+- **Access:** `https://www.investify.pk/company/<SYMBOL>/announcements`, one GET per report symbol per report run
+  (the `daily_report_email` workflow), 2 workers with a 2 s pause before each request, project User-Agent, no
+  Referer/spoofed headers, no PDF or linked-page fetches.
+- **Kept:** public facts only (filing date, PSX filing title, event type, meeting date/time). Investify headlines,
+  summaries, sentiment and AI text are not used. Nothing is stored; the values are printed in the PDF only.
+- **Why:** SCS does not list board meetings other than financial results (e.g. PTC 12 Dec, EPQL 14 Dec 2026).

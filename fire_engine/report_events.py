@@ -1,9 +1,11 @@
 """report_events.py -- the daily report's "Events (+/-10d)" column. Display only; never changes a scanner.
 
-For every symbol shown in the report, from SCS (www.scstrade.com) only:
-  * company announcements filed in the last 10 days (material information, results, shareholder meetings,
-    board-meeting notices) -- SCS company-snapshot "Recent Announcements" table;
-  * board meetings held in the last 10 days or scheduled ahead, and ex-dates -- SCS board-meeting calendar.
+For every symbol shown in the report:
+  * company announcements filed in the last 10 days, and board / shareholder meetings they schedule ahead --
+    Investify's public company announcements page (owner-approved 2026-12-08: one polite request per symbol per
+    report run; only public facts: date, PSX title, type, meeting date);
+  * board meetings held in the last 10 days or scheduled ahead, and ex-dates -- SCS board-meeting calendar and
+    SCS all-companies board-meetings list.
 
 Never raises: if both SCS reads fail the cell is 'n/a'; nothing found is '-'.
 """
@@ -13,9 +15,11 @@ from datetime import date, datetime, timedelta
 WINDOW = 10
 NONE = "-"
 NA = "n/a"
-NOTE = ("Events (+/-10d): company announcements filed in the last 10 days (material information, results, meetings), "
-        "board meetings held in that window or scheduled ahead ('upcoming', SCS calendar), and ex-dates - from SCS (scstrade.com). "
-        "'-' = none found; 'n/a' = SCS unavailable. Read the PSX filing itself before acting.")
+NOTE = ("Events (+/-10d): company announcements filed in the last 10 days (material info, results, meetings, "
+        "dividends, PSX query replies...), board/shareholder meetings scheduled ahead ('upcoming'; 'non-results' = "
+        "other than financial results), meetings held in the window and ex-dates. Sources: Investify company "
+        "announcements (PSX filings) and the SCS calendar. '-' = none found; 'n/a' = sources unavailable. "
+        "Read the PSX filing itself before acting.")
 SHORT = {"Material Information": "Material info", "Financial Result": "Results", "Shareholder Meetings": "AGM/EGM",
          "Board Meetings": "BM"}
 
@@ -49,17 +53,36 @@ def meeting_events(meetings, session):
     return out
 
 
+LABELS = {"board_meeting": "BM", "agm_egm": "AGM/EGM", "financial_result": "Results", "dividend": "Dividend",
+          "rights_bonus": "Rights/bonus", "share_split": "Split", "unusual_movement_reply": "PSX query reply",
+          "insider_buy": "Insider buy", "insider_sell": "Insider sell", "insider_mixed": "Insider trade",
+          "director_management_change": "Mgmt change", "briefing_notice": "Briefing", "briefing_video": "Briefing"}
+
+
+def _label(a):
+    sub, ev = a.get("sub_type") or "", a.get("event_type") or ""
+    if sub in LABELS:
+        return LABELS[sub]
+    if ev == "material_disclosure":
+        return "Material info"
+    return (a.get("title") or ev.replace("_", " ") or "Announcement")[:28].strip()
+
+
 def announcement_events(anns, session):
-    """SCS 'Recent Announcements' rows filed in the last 10 days."""
+    """Announcement facts (date, title, event_type, sub_type, meeting_at): filings in the last 10 days, and any
+    board/shareholder meeting they schedule on a future date (shown as 'upcoming', with 'non-results' when the
+    filing says it is not a results meeting)."""
     if anns is None:
         return None
     lo, out = session - timedelta(days=WINDOW), []
     for a in anns:
-        typ, d = a.get("type") or "", _d(a.get("date"))
-        # Meeting dates written inside SCS descriptions are not used: many companies show the same next-day
-        # date (a placeholder), so upcoming meetings come from the SCS calendar only.
-        if d and lo <= d <= session + timedelta(days=1):
-            out.append((d, f"{'BM notice' if 'Board' in typ else SHORT.get(typ, typ)} {_md(d)}"))
+        d, meet, lab = _d(a.get("date")), _d(a.get("meeting_at")), _label(a)
+        if meet and meet > session:
+            kind = "BM" if a.get("sub_type") == "board_meeting" else lab
+            extra = " non-results" if "other than financial" in (a.get("title") or "").lower() else ""
+            out.append((meet, f"{kind}{extra} {_md(meet)} (upcoming)"))
+        elif d and lo <= d <= session + timedelta(days=1):
+            out.append((d, f"{lab} {_md(d)}"))
     return out
 
 

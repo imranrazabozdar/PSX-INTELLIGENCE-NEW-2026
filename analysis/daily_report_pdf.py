@@ -954,8 +954,8 @@ EVENTS_COLUMN = "Events (+/-10d)"
 
 
 def _add_events_column(conn, session, sections):
-    """Append an 'Events (+/-10d)' column (SCS: announcements filed in the last 10 days, board meetings held or
-    announced ahead, ex-dates) to every table that has a Symbol column. Display only; any failure leaves the tables as they are."""
+    """Append an 'Events (+/-10d)' column (Investify company announcements + SCS calendar: filings in the last 10 days,
+    meetings held or scheduled ahead, ex-dates) to every table that has a Symbol column. Display only; any failure leaves the tables as they are."""
     try:
         from fire_engine import report_events as rev, report_tags as rt
         tables = []
@@ -969,7 +969,7 @@ def _add_events_column(conn, session, sections):
         if not syms:
             return
         ev = rev.events_for(syms, session, fetch=rt.fetch_meetings, fetch_ann=rt.fetch_announcements,
-                            upcoming=rt.fetch_upcoming_meetings())
+                            upcoming=rt.fetch_upcoming_meetings(), pause=2.0, workers=2)
     except Exception:
         return
     noted = False
