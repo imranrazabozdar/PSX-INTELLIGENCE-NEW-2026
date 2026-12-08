@@ -102,3 +102,12 @@ def test_investify_parser_keeps_facts_only():
     assert ic.facts(ic._items(html)[0]) == {"date": "2026-12-04", "title": "Board Meeting Other Than Financial Results",
                                            "event_type": "meeting_governance", "sub_type": "board_meeting",
                                            "meeting_at": "2026-12-14"}
+
+
+def test_investify_module_needs_only_requests():
+    # The daily report workflow installs requests/pandas/reportlab only: no bs4/lxml.
+    import ast, pathlib
+    tree = ast.parse(pathlib.Path("backend/investify_company.py").read_text())
+    mods = {n.names[0].name.split(".")[0] if isinstance(n, ast.Import) else (n.module or "").split(".")[0]
+            for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))}
+    assert mods <= {"json", "re", "datetime", "requests", "sys"}, mods

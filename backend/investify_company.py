@@ -12,10 +12,9 @@ from datetime import datetime, timedelta
 
 import requests
 
-try:
-    from investify_pilot import USER_AGENT
-except ImportError:  # imported as backend.investify_company
-    from backend.investify_pilot import USER_AGENT
+# Same honest project User-Agent as investify_pilot.py, defined here so this module needs only `requests`
+# (the daily report workflow does not install BeautifulSoup/lxml).
+USER_AGENT = "Mozilla/5.0 (compatible; PSX-NEWS-INTELLIGENCE research bot, contact owner)"
 
 URL = "https://www.investify.pk/company/{}/announcements"
 _PUSH = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
