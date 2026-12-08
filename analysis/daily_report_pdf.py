@@ -950,6 +950,37 @@ def _add_index_links(conn, session, sections):
             r["Index Link"] = f"{v[0]} ({v[1]:+.2f})" if v else ""
 
 
+EVENTS_COLUMN = "Events (+/-10d)"
+
+
+def _add_events_column(conn, session, sections):
+    """Append an 'Events (+/-10d)' column (SCS: announcements filed in the last 10 days, board meetings held or
+    announced ahead, ex-dates) to every table that has a Symbol column. Display only; any failure leaves the tables as they are."""
+    try:
+        from fire_engine import report_events as rev, report_tags as rt
+        tables = []
+        for s in sections:
+            if "Symbol" in s.get("columns", []) and EVENTS_COLUMN not in s["columns"] and s.get("rows"):
+                tables.append((s, s["columns"], s["rows"]))
+            for t in s.get("tiers") or []:
+                if t.get("per_row") == 1 and "Symbol" in t.get("cols", []) and t.get("rows"):
+                    tables.append((t, t["cols"], t["rows"]))
+        syms = {str(r.get("Symbol") or "").upper() for _, _, rows in tables for r in rows} - {""}
+        if not syms:
+            return
+        ev = rev.events_for(syms, session, fetch=rt.fetch_meetings, fetch_ann=rt.fetch_announcements)
+    except Exception:
+        return
+    noted = False
+    for holder, cols, rows in tables:
+        cols.append(EVENTS_COLUMN)
+        for r in rows:
+            r[EVENTS_COLUMN] = ev.get(str(r.get("Symbol") or "").upper(), rev.NA)
+        if not noted and "checklist" in holder:
+            holder["checklist"] = list(holder.get("checklist") or []) + [rev.NOTE]
+            noted = True
+
+
 MTS_CHECK_TITLE = "MTS leverage check - hot / favourite / premium stocks"
 MTS_CHECK_NOTE = ("NCCPL MTS state per shortlisted stock (latest published session). FLAT/SHRINKING = validated helper "
                   "(noise-removed 2024-26: 21 robust combos vs 5 by chance; Wyckoff 1.0 READY 57% win, +1.5% median vs -0.1%). "
@@ -1074,6 +1105,7 @@ def collect_sections(conn, root_dir=ROOT, session_date=None, names=None):
     sections.extend(_premium_sections(conn, session))
     _add_index_links(conn, session, sections)
     sections.append(_mts_check_section(sections, session))
+    _add_events_column(conn, session, sections)
 
     # Top-level order is fixed: Chart Patterns, Patterns, Breakouts, Support Setups (stable sort keeps sub-order).
     sections.sort(key=lambda s: GROUP_ORDER.index(s["group"]))

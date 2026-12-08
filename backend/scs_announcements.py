@@ -62,6 +62,37 @@ def fetch_board_meetings(symbol, timeout=30):
     return pd.DataFrame(out, columns=COLUMNS)
 
 
+SNAPSHOT_URL = "https://www.scstrade.com/stockscreening/SS_CompanySnapShot.aspx"
+_ROW = re.compile(r"<tr[^>]*>\s*<td>(.*?)</td>\s*<td>(\d{1,2}-[A-Za-z]{3}-\d{4})</td>\s*<td>(.*?)</td>", re.S)
+_TAG = re.compile(r"<[^>]+>")
+
+
+def fetch_recent_announcements(symbol, timeout=30):
+    """'Recent Announcements' table from the SCS company snapshot page (one GET per symbol): list of
+    {type, date (ISO), description}. These are PSX filings as SCS lists them (material information, board
+    meetings, results, shareholder meetings, ...). Never raises: failure -> None, no table -> []."""
+    try:
+        r = requests.get(SNAPSHOT_URL, params={"symbol": symbol}, headers={"User-Agent": _HEADERS["User-Agent"]},
+                         timeout=timeout)
+        r.raise_for_status()
+        html = r.text
+    except Exception:
+        return None
+    i = html.find("ContentPlaceHolder1_GridView1")
+    if i < 0:
+        return []
+    j = html.find("</table>", i)
+    out = []
+    for typ, d, desc in _ROW.findall(html[i:j if j > 0 else None]):
+        try:
+            iso = datetime.strptime(d, "%d-%b-%Y").date().isoformat()
+        except ValueError:
+            continue
+        clean = lambda x: re.sub(r"\s+", " ", _TAG.sub("", x)).replace("&amp;", "&").strip()
+        out.append({"type": clean(typ), "date": iso, "description": clean(desc)})
+    return out
+
+
 if __name__ == "__main__":
     import sys
     print(fetch_board_meetings(sys.argv[1] if len(sys.argv) > 1 else "EPQL").to_string(index=False))

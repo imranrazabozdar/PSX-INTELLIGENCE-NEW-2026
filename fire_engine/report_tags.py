@@ -141,6 +141,11 @@ def adjusted_closes(bars, meetings):
         return None
 
 
+# Old ticker -> the ticker the SCS calendar now files it under (price history stays under the old ticker).
+CALENDAR_ALIASES = {"LOTCHEM": "NOVENTRA"}  # renamed Noventra Limited, effective 5 Oct 2026
+_MEETINGS_CACHE = {}  # one SCS calendar call per symbol per run (tags and the Events column share it)
+
+
 def fetch_meetings(symbol):
     """SCS board-meetings calendar for one symbol (the source the report already uses), as a list of dicts, or None if
     unavailable (network off, error, or an empty answer -- every listed company has results meetings)."""
@@ -153,8 +158,30 @@ def fetch_meetings(symbol):
         if os.path.join(root, "backend") not in sys.path:
             sys.path.insert(0, os.path.join(root, "backend"))
         import scs_announcements
-        df = scs_announcements.fetch_board_meetings(symbol)
-        return df.to_dict("records") if len(df) else None
+        key = CALENDAR_ALIASES.get(str(symbol).upper(), symbol)
+        if key in _MEETINGS_CACHE:
+            return _MEETINGS_CACHE[key]
+        df = scs_announcements.fetch_board_meetings(key)
+        rows = df.to_dict("records") if len(df) else None
+        if rows is not None:
+            _MEETINGS_CACHE[key] = rows
+        return rows
+    except Exception:
+        return None
+
+
+def fetch_announcements(symbol):
+    """SCS company-snapshot 'Recent Announcements' for one symbol (list of dicts), or None if unavailable."""
+    import os
+    if os.environ.get("SUPPORT_SETUPS_NETWORK") != "1":
+        return None
+    try:
+        import sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if os.path.join(root, "backend") not in sys.path:
+            sys.path.insert(0, os.path.join(root, "backend"))
+        import scs_announcements
+        return scs_announcements.fetch_recent_announcements(CALENDAR_ALIASES.get(str(symbol).upper(), symbol))
     except Exception:
         return None
 
