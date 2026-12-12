@@ -38,7 +38,7 @@ rv60 0.021 vs placebo 0.007 (above). logturn60 0.014 vs 0.001 (above). rv5 and r
 Base rate of top-tercile 5-day excess return: 0.338 (DEV), 0.337 (VAL).
 The top DEV pattern by lift that also survives in VAL is **3d|3d|3d** (three consecutive days with rv20 >= 2.5 and down moves):
 - DEV: 320 events, p=0.394, lift 1.17
-- VAL: 194 events, p=0.000 -- the printed VAL_p of 0.0000 is the sum of the top-tercile flags, so check the raw counts before reading this as zero
+- VAL: 194 events, top-tercile rate about 0.47 (lift 1.41 over the 0.337 base), z = 4.06, p < 0.0001. The printed VAL_p column is overwritten by the p-value in analysis.py, so the rate is recovered as lift x base rate.
 Among the 10 DEV-selected patterns, it has BH q 0.0005. Interpretation: heavy-volume selloff runs are followed by above-average returns over the next 5 days. This is a capitulation-reversal pattern, close to the rejected 5-day reversal factor R7. Not tested executably.
 
 ## T6 Volume-profile clustering (k=4, DEV fit)
@@ -63,6 +63,6 @@ The 20-day returns sit around 4–5% in both DEV and VAL. VAL was a strong marke
 1. sync_mkt and sec_sync are constant within each date, so cross-sectional IC and within-date placebos are undefined for them. Synchronisation was not tested properly. A time-series test would need a separate plan.
 2. The volume set contains price-based features (closeloc, pvcorr10, absorb, comp), so "volume beyond price" is not cleanly separated yet.
 3. VAL is inspected. Only a forward window would be clean.
-4. T5 VAL p-value of 0.0000 is printed without the raw counts. Recheck before citing.
+4. analysis.py overwrites the VAL_p column (rate) with the p-value in T5. Fix the column name before reuse.
 5. Survivorship bias (current symbol list) inflates long-only results.
 6. No change-point detection was run (stated in the plan).
