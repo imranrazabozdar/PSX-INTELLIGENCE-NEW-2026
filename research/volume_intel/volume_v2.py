@@ -153,6 +153,9 @@ for name, sub in [("DEV", frame[dmask(frame.index.get_level_values(0))]), ("VAL"
                     bottom_ret5_decile_no_pattern=float(s_rb.mean()), bottom_ret5_decile_with_pattern=float(s_rbp.mean()) if len(s_rbp) else None,
                     bottom_ret5_with_pattern_n=int(len(s_rbp)), three_down_normal_volume_mean=float(s_d3.mean()) if len(s_d3) else None)
 R["T4_pattern_vs_reversal"] = T4
+trainA = frame[(frame.index.get_level_values(0) >= DEV[0]) & (frame.index.get_level_values(0) < pd.Timestamp("2023-02-15"))]
+testB = frame[(frame.index.get_level_values(0) >= pd.Timestamp("2023-02-15")) & (frame.index.get_level_values(0) <= DEV[1])]
+trainD = frame[dmask(frame.index.get_level_values(0))]; testV = frame[vmask(frame.index.get_level_values(0))]
 # incremental over reversal baseline (ret1, ret5, ret20, closeloc, vol20, comp, liquidity, regime): does the pattern add?
 REV = ["ret1", "ret5", "ret20", "closeloc", "vol20", "comp", "logturn60", "regime"]
 inc = {}
