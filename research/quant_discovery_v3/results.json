@@ -1,0 +1,107 @@
+{
+  "data": {
+    "dates": [
+      "2021-09-20",
+      "2026-12-01"
+    ],
+    "symbols": 240,
+    "stock_days_obs": 254163,
+    "ret_masked_40pct": 42
+  },
+  "A": {
+    "states_stress": 1,
+    "DEV_loglik_hmm": 1933.9332259891778,
+    "stress_var_daily": 0.014621455077542065,
+    "VAL_mean_fwd20_stress": 0.03735079606962068,
+    "VAL_mean_fwd20_calm": 0.04929520532055409,
+    "VAL_n_stress": 132,
+    "VAL_n_calm": 115,
+    "VAL_spread_hmm_stress_minus_calm": -0.011944409250933409,
+    "VAL_spread_block_CI95": [
+      -0.05967180614885378,
+      0.02061370930451797
+    ],
+    "VAL_spread_trailing_vol_quintile_top_minus_bottom": -0.00870506495333078,
+    "DEV_insample_spread": -0.017832865532855003,
+    "VAL_prob_regime_change_within_5": 0.19433198380566802,
+    "VAL_exec_calm_long_KSE_net_total_return": 0.18849399062853694,
+    "VAL_buy_hold_KSE_total_return": 0.5607874410131943,
+    "VAL_n_switches": 10,
+    "pass": false,
+    "exec_pass": false
+  },
+  "B": {
+    "breadth_top5_sync_top10_mkt5d": {
+      "name": "breadth top5% & sync top10%, VAL, EW next-5d",
+      "n": 1,
+      "mean_event": 0.0524777215504213,
+      "NW_t_lag5": NaN,
+      "base_mean": 0.012140719984367563,
+      "placebo95": 0.07400180805832424,
+      "placebo_p": 0.085,
+      "dev_mean_event": 0.007975897650687439,
+      "dev_n": 6,
+      "p_two_sided": NaN
+    },
+    "breadth_bot5_sync_top10_mkt5d": {
+      "name": "breadth bottom5% & sync top10%, VAL, EW next-5d",
+      "n": 1,
+      "mean_event": 0.1752670339139364,
+      "NW_t_lag5": NaN,
+      "base_mean": 0.012140719984367563,
+      "placebo95": 0.06580989600402577,
+      "placebo_p": 0.01,
+      "dev_mean_event": 0.006928563357556483,
+      "dev_n": 6,
+      "p_two_sided": NaN
+    },
+    "thresholds": {
+      "breadth_top5": 0.7764705882352941,
+      "breadth_bottom5": 0.1372440304576033,
+      "sync_top10": 0.4521447517851823
+    },
+    "LS_reversal_VAL_mean_fwd5": 0.004583227864050667
+  },
+  "C": {
+    "features": [
+      "vshock",
+      "compress",
+      "pvdiv",
+      "amihud",
+      "clos",
+      "ret5"
+    ],
+    "MI_DEV_next5_exec": {
+      "ret5": 0.022202501318451695,
+      "amihud": 0.019683032365745312,
+      "compress": 0.007716712851650875,
+      "vshock": 0.007263017238332559,
+      "pvdiv": 0.0031816377174500587,
+      "clos": 0.0010636296974855242
+    },
+    "top3": [
+      "ret5",
+      "amihud",
+      "compress"
+    ],
+    "pair_MI_DEV": {
+      "ret5*amihud": 0.01860970955969865,
+      "ret5*compress": 0.01819417025202341,
+      "amihud*compress": 0.0
+    },
+    "DEV_insample_HGB_decile_spread": 0.012042439479959765,
+    "VAL_HGB_top_minus_bottom_decile_mean_exec_net": 0.0058553553845790505,
+    "VAL_HGB_decile_spread_ratio": 2.4609727811014026,
+    "VAL_linear_benchmark_spread": 0.00212707941325081,
+    "VAL_placebo_95": 0.0031565086568212425,
+    "VAL_placebo_mean": -0.00011320085418662347,
+    "n_DEV": 80208,
+    "n_VAL": 47413,
+    "pass": true,
+    "VAL_long_only_top_decile_minus_universe_mean_net": 0.005373338010691344,
+    "VAL_long_only_days": 247,
+    "VAL_long_only_t_naive": 3.5841516976258547,
+    "VAL_long_only_frac_positive_days": 0.5910931174089069
+  },
+  "legacy_note": "2025-07..2026-12 is previously inspected and is not used for any decision above."
+}
