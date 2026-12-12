@@ -1,0 +1,91 @@
+{
+  "1_matrix_profile": {
+    "window": 20,
+    "neighbour_rule": "only windows ending >= 5 sessions before t (causal, no overlap with the forward window)",
+    "rows": 0,
+    "DEV_lowMP_decile_minus_universe_fwd5": [
+      NaN,
+      0
+    ],
+    "VAL_lowMP_decile_minus_universe_fwd5": [
+      NaN,
+      0
+    ],
+    "VAL_highMP_decile_minus_universe": NaN,
+    "VAL_placebo_p95": NaN
+  },
+  "2_network": {
+    "DEV_high_centrality_minus_universe": [
+      -0.0009736176398445347,
+      586
+    ],
+    "VAL_high_centrality_minus_universe": [
+      -0.0024612312648027625,
+      247
+    ],
+    "DEV_peer_return_top_decile": [
+      -0.0008064919033941433,
+      586
+    ],
+    "VAL_peer_return_top_decile": [
+      0.005912197421314548,
+      247
+    ],
+    "VAL_peer_return_bottom_decile": [
+      0.0002283302978563934,
+      247
+    ],
+    "rule": "centrality = mean 60d correlation with the market; peer_ret = mean day-t return of the 5 most correlated stocks (causal)",
+    "relation": "peer_ret overlaps the rejected lead-lag family (R4-R6); reported for completeness"
+  },
+  "3_stress_clusters": {
+    "centers_breadth_disp_vol": {
+      "0": {
+        "breadth": 0.6131792383356052,
+        "dispersion": 0.03289990825644177,
+        "kse_vol10": -4.736641959293864
+      },
+      "1": {
+        "breadth": 0.489522060303856,
+        "dispersion": 0.029999141656187146,
+        "kse_vol10": -5.161903956902103
+      },
+      "2": {
+        "breadth": 0.3078276232575063,
+        "dispersion": 0.02942454616707358,
+        "kse_vol10": -4.830792983357368
+      }
+    },
+    "DEV": {
+      "0": {
+        "n": 280,
+        "mean_ew_fwd5": 0.008908782861337235,
+        "mean_kse_fwd20": 0.025009397067480937
+      },
+      "1": {
+        "n": 19,
+        "mean_ew_fwd5": 0.005787280444191113,
+        "mean_kse_fwd20": 0.010275720640720932
+      },
+      "2": {
+        "n": 317,
+        "mean_ew_fwd5": 0.001852022025681852,
+        "mean_kse_fwd20": 0.013126729659072143
+      }
+    },
+    "VAL": {
+      "0": {
+        "n": 141,
+        "mean_ew_fwd5": 0.013024300934223547,
+        "mean_kse_fwd20": 0.046614220709308325
+      },
+      "2": {
+        "n": 106,
+        "mean_ew_fwd5": 0.01096539060767234,
+        "mean_kse_fwd20": 0.037987250689067706
+      }
+    },
+    "VAL_range_of_cluster_means_ew_fwd5": 0.0020589103265512085,
+    "VAL_placebo_p95_range": 0.008131889000590798
+  }
+}

@@ -8,7 +8,7 @@ from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-long = pd.read_pickle(os.path.join(HERE, "_panel_cache.pkl"))
+long = pd.read_pickle(os.path.join(HERE, "_panel_cache.pkl")).replace([np.inf, -np.inf], np.nan)
 FEATS = ["rv5", "rv10", "rv20", "rv60", "accel", "absorb", "pvcorr10", "comp_rv5", "comp", "sdir", "logturn60", "amihud20", "rv20xamihud", "sync_mkt", "sec_sync", "closeloc"]
 BASE = ["ret1", "ret5", "ret20", "vol20", "logturn60", "amihud20", "regime"]
 HS = [1, 3, 5, 10, 20]

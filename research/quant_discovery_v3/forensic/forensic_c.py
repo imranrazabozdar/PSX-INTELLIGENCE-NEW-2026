@@ -235,7 +235,6 @@ for _ in range(100):
         out.append(pd.Series(g["_s"].shift(lag).values, index=g.index))
     s2 = pd.concat(out).reindex(tmp.index).fillna(-9).values + RNG.normal(0, 1e-9, len(tmp))
     plc_ts.append(spread(vv, s2)[1])
-R["I_placebos_VAL_longonly"]["_note"] = "time-shift placebo: scores lagged 20-120 sessions within stock"
 R["I_placebos_VAL_longonly"] = {
     "observed": float(dd.lo.mean()),
     "cross_section_preserving_mean": float(np.mean(plc_cs)), "cross_section_preserving_p95": float(np.percentile(plc_cs, 95)),
