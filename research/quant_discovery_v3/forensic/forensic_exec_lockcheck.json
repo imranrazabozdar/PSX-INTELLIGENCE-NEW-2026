@@ -1,0 +1,40 @@
+{
+  "DEV": {
+    "excl_gap_down_entries_both_fillable_check": {
+      "top_net": 0.0018131837289397587,
+      "universe_net": -0.004960104288972694,
+      "excess": 0.006773288017912451,
+      "days": 597,
+      "rows": 80063
+    },
+    "excl_gap_either_direction_entry": {
+      "top_net": 0.0025899671042683113,
+      "universe_net": -0.004757072203423099,
+      "excess": 0.007347039307691409,
+      "days": 597,
+      "rows": 79811
+    },
+    "top_decile_share_gap_down_entry": 0.005900770712909441,
+    "top_decile_mean_fwd_when_gap_down_entry": 0.10162418562923925,
+    "top_decile_mean_fwd_when_not_gap_down": 0.002309496013765127
+  },
+  "VAL": {
+    "excl_gap_down_entries_both_fillable_check": {
+      "top_net": 0.004857737681033464,
+      "universe_net": -0.0005502130776495393,
+      "excess": 0.0054079507586830035,
+      "days": 247,
+      "rows": 47181
+    },
+    "excl_gap_either_direction_entry": {
+      "top_net": 0.0053757926399335765,
+      "universe_net": -6.75290778188306e-06,
+      "excess": 0.0053825455477154605,
+      "days": 247,
+      "rows": 46496
+    },
+    "top_decile_share_gap_down_entry": 0.0071809601969634795,
+    "top_decile_mean_fwd_when_gap_down_entry": 0.06261562104114714,
+    "top_decile_mean_fwd_when_not_gap_down": 0.00483873966274793
+  }
+}

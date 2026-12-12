@@ -1,0 +1,94 @@
+{
+  "DEV": {
+    "all_cost0.5": {
+      "top_net": 0.002459476037099841,
+      "universe_net": -0.004819439493967624,
+      "excess": 0.007278915531067465,
+      "days": 597,
+      "rows": 80208
+    },
+    "cost1.0": {
+      "top_net": -0.0025405239629001613,
+      "universe_net": -0.009819439493967625,
+      "excess": 0.007278915531067465,
+      "days": 597,
+      "rows": 80208
+    },
+    "cost1.5": {
+      "top_net": -0.007540523962900162,
+      "universe_net": -0.014819439493967624,
+      "excess": 0.007278915531067465,
+      "days": 597,
+      "rows": 80208
+    },
+    "excl_upper_locked_buy": {
+      "top_net": 0.0032084230614741866,
+      "universe_net": -0.0046163972690142045,
+      "excess": 0.007824820330488388,
+      "days": 597,
+      "rows": 79956
+    },
+    "excl_lower_locked_sell": {
+      "top_net": 0.003025019861905319,
+      "universe_net": -0.004587906110228237,
+      "excess": 0.007612925972133555,
+      "days": 597,
+      "rows": 79960
+    },
+    "excl_both_unfillable": {
+      "top_net": 0.0037453879811383504,
+      "universe_net": -0.004393253393563304,
+      "excess": 0.008138641374701654,
+      "days": 597,
+      "rows": 79712
+    },
+    "share_top_decile_upper_locked_buy": 0.008670520231213872,
+    "share_top_decile_lower_locked_sell": 0.006623314065510597
+  },
+  "VAL": {
+    "all_cost0.5": {
+      "top_net": 0.005162654277074264,
+      "universe_net": -0.00021068373361708058,
+      "excess": 0.005373338010691344,
+      "days": 247,
+      "rows": 47413
+    },
+    "cost1.0": {
+      "top_net": 0.0001626542770742627,
+      "universe_net": -0.005210683733617082,
+      "excess": 0.005373338010691343,
+      "days": 247,
+      "rows": 47413
+    },
+    "cost1.5": {
+      "top_net": -0.004837345722925737,
+      "universe_net": -0.010210683733617084,
+      "excess": 0.005373338010691346,
+      "days": 247,
+      "rows": 47413
+    },
+    "excl_upper_locked_buy": {
+      "top_net": 0.005810402518191358,
+      "universe_net": 0.00033241033301570437,
+      "excess": 0.005477992185175652,
+      "days": 247,
+      "rows": 46728
+    },
+    "excl_lower_locked_sell": {
+      "top_net": 0.006475779885519429,
+      "universe_net": 0.0005660262492859463,
+      "excess": 0.005909753636233483,
+      "days": 247,
+      "rows": 46937
+    },
+    "excl_both_unfillable": {
+      "top_net": 0.007006386633633983,
+      "universe_net": 0.0010705102396983235,
+      "excess": 0.00593587639393566,
+      "days": 247,
+      "rows": 46280
+    },
+    "share_top_decile_upper_locked_buy": 0.03672548215018465,
+    "share_top_decile_lower_locked_sell": 0.019901518260155928
+  }
+}
