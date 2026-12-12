@@ -1,0 +1,1012 @@
+{
+  "notes": "Exploratory re-analysis of Experiment 3. VAL inspected; not confirmatory.",
+  "A_univariate": {
+    "vshock": {
+      "DEV_spread_raw_sign": -0.0016229387488819675,
+      "VAL_spread_raw_sign": 0.006380817167238112,
+      "DEV_IC": -0.03296193949956523,
+      "VAL_IC": -0.022671193288312297
+    },
+    "compress": {
+      "DEV_spread_raw_sign": -0.005978041772008117,
+      "VAL_spread_raw_sign": 0.0022980260584553594,
+      "DEV_IC": -0.047874832423483886,
+      "VAL_IC": -0.029478032530678794
+    },
+    "pvdiv": {
+      "DEV_spread_raw_sign": NaN,
+      "VAL_spread_raw_sign": NaN,
+      "DEV_IC": -0.02466870192431459,
+      "VAL_IC": -0.0076765701769245
+    },
+    "amihud": {
+      "DEV_spread_raw_sign": -0.00018259410787088243,
+      "VAL_spread_raw_sign": 0.0013511345058527789,
+      "DEV_IC": -0.03374943536280107,
+      "VAL_IC": -0.0467133614754067
+    },
+    "clos": {
+      "DEV_spread_raw_sign": 0.0027146215766600205,
+      "VAL_spread_raw_sign": 0.004127545184922828,
+      "DEV_IC": 0.009966138048844263,
+      "VAL_IC": 0.0020669163656765947
+    },
+    "ret5": {
+      "DEV_spread_raw_sign": -0.006663170036876981,
+      "VAL_spread_raw_sign": -0.0010923941613541633,
+      "DEV_IC": -0.050863770381961715,
+      "VAL_IC": -0.03415019920648141
+    }
+  },
+  "B_models": {
+    "vshock": {
+      "hgb": {
+        "VAL_spread": 0.00854871817660937,
+        "VAL_longonly_vs_univ": 0.003074233796918313,
+        "VAL_days": 247,
+        "VAL_IC": 0.01286190136835082
+      }
+    },
+    "compress": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.002341620663442999,
+        "VAL_days": 247,
+        "VAL_IC": -0.016256716785387215
+      }
+    },
+    "pvdiv": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": NaN,
+        "VAL_days": 247,
+        "VAL_IC": 0.007019581189134793
+      }
+    },
+    "amihud": {
+      "hgb": {
+        "VAL_spread": 0.0002837800991999993,
+        "VAL_longonly_vs_univ": 0.0011416064039297727,
+        "VAL_days": 247,
+        "VAL_IC": 0.004303924234906007
+      }
+    },
+    "clos": {
+      "hgb": {
+        "VAL_spread": 0.005199864076868291,
+        "VAL_longonly_vs_univ": 0.0039713282183459165,
+        "VAL_days": 247,
+        "VAL_IC": 0.006171934416338709
+      }
+    },
+    "ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0008092805355607432,
+        "VAL_days": 247,
+        "VAL_IC": 0.002675775131478618
+      }
+    },
+    "vshock+compress": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.005067564192923021,
+        "VAL_days": 247,
+        "VAL_IC": 0.009738668117917142
+      },
+      "lin_additive": {
+        "VAL_spread": 0.005130334431979126,
+        "VAL_longonly_vs_univ": 0.0022851424137882484,
+        "VAL_days": 247,
+        "VAL_IC": -0.025397383937861208
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0015418338092891466,
+        "VAL_longonly_vs_univ": -0.001114756566365671,
+        "VAL_days": 247,
+        "VAL_IC": -0.018306238846454916
+      }
+    },
+    "vshock+pvdiv": {
+      "hgb": {
+        "VAL_spread": 0.006311091021345895,
+        "VAL_longonly_vs_univ": 0.0029450516947173372,
+        "VAL_days": 247,
+        "VAL_IC": 0.011874721415345554
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0056722207595811605,
+        "VAL_longonly_vs_univ": 0.001136394005126827,
+        "VAL_days": 247,
+        "VAL_IC": -0.009706097641671862
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.005636672774155567,
+        "VAL_longonly_vs_univ": 0.0012403921518290854,
+        "VAL_days": 247,
+        "VAL_IC": -0.00959580811376804
+      }
+    },
+    "vshock+amihud": {
+      "hgb": {
+        "VAL_spread": 0.008163323847407533,
+        "VAL_longonly_vs_univ": 0.005637462493488408,
+        "VAL_days": 247,
+        "VAL_IC": 0.009258969386018152
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0052635446965886065,
+        "VAL_longonly_vs_univ": 0.00404755697546783,
+        "VAL_days": 247,
+        "VAL_IC": -0.042843632604244355
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.009249109134071067,
+        "VAL_longonly_vs_univ": 0.004547352071723588,
+        "VAL_days": 247,
+        "VAL_IC": -0.02726575046929987
+      }
+    },
+    "vshock+clos": {
+      "hgb": {
+        "VAL_spread": 0.004654854627066091,
+        "VAL_longonly_vs_univ": 0.0017509908658640768,
+        "VAL_days": 247,
+        "VAL_IC": 0.01990154647239183
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004981607861081158,
+        "VAL_longonly_vs_univ": 0.0018921768252744865,
+        "VAL_days": 247,
+        "VAL_IC": -0.007241675361327863
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.006150982355360995,
+        "VAL_longonly_vs_univ": 0.0028851361482834493,
+        "VAL_days": 247,
+        "VAL_IC": -0.007714352716820544
+      }
+    },
+    "vshock+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0010559526161093913,
+        "VAL_days": 247,
+        "VAL_IC": 0.009405177959357797
+      },
+      "lin_additive": {
+        "VAL_spread": 0.006083875832118624,
+        "VAL_longonly_vs_univ": 0.0034852561415384606,
+        "VAL_days": 247,
+        "VAL_IC": -0.007748202249696047
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.005705989754826193,
+        "VAL_longonly_vs_univ": 0.002583432449901945,
+        "VAL_days": 247,
+        "VAL_IC": -0.009339251847998636
+      }
+    },
+    "compress+pvdiv": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.00040417575906028414,
+        "VAL_days": 247,
+        "VAL_IC": -0.009454933339329882
+      },
+      "lin_additive": {
+        "VAL_spread": -0.0003751182736928365,
+        "VAL_longonly_vs_univ": -0.000205878148588941,
+        "VAL_days": 247,
+        "VAL_IC": -0.009330262026993549
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0007428431072796134,
+        "VAL_longonly_vs_univ": 0.0006694054482778679,
+        "VAL_days": 247,
+        "VAL_IC": -0.006477393911566624
+      }
+    },
+    "compress+amihud": {
+      "hgb": {
+        "VAL_spread": 0.002804835511888572,
+        "VAL_longonly_vs_univ": 0.0006020311208935036,
+        "VAL_days": 247,
+        "VAL_IC": 0.009649933294026091
+      },
+      "lin_additive": {
+        "VAL_spread": 0.001113484963467224,
+        "VAL_longonly_vs_univ": 0.0020873468049700966,
+        "VAL_days": 247,
+        "VAL_IC": -0.04704875692647739
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.003369984780851376,
+        "VAL_longonly_vs_univ": 0.004614930655549978,
+        "VAL_days": 247,
+        "VAL_IC": -0.03754828440000013
+      }
+    },
+    "compress+clos": {
+      "hgb": {
+        "VAL_spread": 0.000345238847643021,
+        "VAL_longonly_vs_univ": 0.0007847393186881988,
+        "VAL_days": 247,
+        "VAL_IC": -0.0027825632566063755
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0043502541260829536,
+        "VAL_longonly_vs_univ": 0.0027127047653428193,
+        "VAL_days": 247,
+        "VAL_IC": -0.00584898348028278
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00552058826699298,
+        "VAL_longonly_vs_univ": 0.0043354276849861,
+        "VAL_days": 247,
+        "VAL_IC": -0.0020640614633819655
+      }
+    },
+    "compress+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.001232012604982322,
+        "VAL_days": 247,
+        "VAL_IC": 0.0028252147848766085
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0032872819288833383,
+        "VAL_longonly_vs_univ": 0.00430199969191427,
+        "VAL_days": 247,
+        "VAL_IC": -0.014105099217121435
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.003248225804674816,
+        "VAL_longonly_vs_univ": 0.003772973914002129,
+        "VAL_days": 247,
+        "VAL_IC": -0.017455705425031855
+      }
+    },
+    "pvdiv+amihud": {
+      "hgb": {
+        "VAL_spread": 0.003452211716094421,
+        "VAL_longonly_vs_univ": 0.003535607236735781,
+        "VAL_days": 247,
+        "VAL_IC": 0.006600434797538865
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0016297177528671702,
+        "VAL_longonly_vs_univ": 0.002654557545597042,
+        "VAL_days": 247,
+        "VAL_IC": -0.020343860332491786
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0016297177528671702,
+        "VAL_longonly_vs_univ": 0.002654557545597042,
+        "VAL_days": 247,
+        "VAL_IC": -0.020284069549093082
+      }
+    },
+    "pvdiv+clos": {
+      "hgb": {
+        "VAL_spread": 0.005261539509211529,
+        "VAL_longonly_vs_univ": 0.0037012607684311976,
+        "VAL_days": 247,
+        "VAL_IC": 0.007581520410986783
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0051255042733398875,
+        "VAL_longonly_vs_univ": 0.004012228073714405,
+        "VAL_days": 247,
+        "VAL_IC": 0.006643110810155549
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004035624224643564,
+        "VAL_longonly_vs_univ": 0.0028474853467910935,
+        "VAL_days": 247,
+        "VAL_IC": -0.0057640698857877384
+      }
+    },
+    "pvdiv+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0008818693115628149,
+        "VAL_days": 247,
+        "VAL_IC": 0.013940650693015658
+      },
+      "lin_additive": {
+        "VAL_spread": -0.00020137666331600745,
+        "VAL_longonly_vs_univ": 0.001736070904104123,
+        "VAL_days": 247,
+        "VAL_IC": 0.02391526016772104
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004667773424445823,
+        "VAL_longonly_vs_univ": 0.001837653714480293,
+        "VAL_days": 247,
+        "VAL_IC": 0.006845818277801744
+      }
+    },
+    "amihud+clos": {
+      "hgb": {
+        "VAL_spread": 0.00318878754019609,
+        "VAL_longonly_vs_univ": 0.0031470929738490064,
+        "VAL_days": 247,
+        "VAL_IC": 0.009532051468678297
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0043090748809995714,
+        "VAL_longonly_vs_univ": 0.003999371524352731,
+        "VAL_days": 247,
+        "VAL_IC": -0.015244181381720429
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004243997176628719,
+        "VAL_longonly_vs_univ": 0.0033905232195591954,
+        "VAL_days": 247,
+        "VAL_IC": -0.011049810597900169
+      }
+    },
+    "amihud+ret5": {
+      "hgb": {
+        "VAL_spread": 0.0034578536713669233,
+        "VAL_longonly_vs_univ": 0.004828291801430619,
+        "VAL_days": 247,
+        "VAL_IC": 0.0040653169332250955
+      },
+      "lin_additive": {
+        "VAL_spread": -0.00023519949745643898,
+        "VAL_longonly_vs_univ": 0.0029938559700363166,
+        "VAL_days": 247,
+        "VAL_IC": -0.038797262079231495
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0019250109332993436,
+        "VAL_longonly_vs_univ": 0.0036749623562981086,
+        "VAL_days": 247,
+        "VAL_IC": -0.003563399969221274
+      }
+    },
+    "clos+ret5": {
+      "hgb": {
+        "VAL_spread": 0.0028275710526876234,
+        "VAL_longonly_vs_univ": 0.0011571651201118022,
+        "VAL_days": 247,
+        "VAL_IC": 0.015451821564830126
+      },
+      "lin_additive": {
+        "VAL_spread": 0.002445355874956316,
+        "VAL_longonly_vs_univ": 0.0011065424363635827,
+        "VAL_days": 247,
+        "VAL_IC": 0.029717298220171898
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.008134755502544163,
+        "VAL_longonly_vs_univ": 0.0062831661321705486,
+        "VAL_days": 247,
+        "VAL_IC": 0.02121090654165738
+      }
+    },
+    "vshock+compress+pvdiv": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0018286538686065686,
+        "VAL_days": 247,
+        "VAL_IC": 0.0026320760706071613
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0058580257779670235,
+        "VAL_longonly_vs_univ": 0.0031562183116782337,
+        "VAL_days": 247,
+        "VAL_IC": -0.012795629688439518
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0035168797131568783,
+        "VAL_longonly_vs_univ": 0.000776450782256627,
+        "VAL_days": 247,
+        "VAL_IC": -0.0026295899086465273
+      }
+    },
+    "vshock+compress+amihud": {
+      "hgb": {
+        "VAL_spread": 0.006103955494376144,
+        "VAL_longonly_vs_univ": 0.003892106272035417,
+        "VAL_days": 247,
+        "VAL_IC": 0.01028778572068563
+      },
+      "lin_additive": {
+        "VAL_spread": 0.005124141169322647,
+        "VAL_longonly_vs_univ": 0.003924245370523698,
+        "VAL_days": 247,
+        "VAL_IC": -0.04323868183125377
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00875039643991913,
+        "VAL_longonly_vs_univ": 0.004194967695295653,
+        "VAL_days": 247,
+        "VAL_IC": -0.009154478848647249
+      }
+    },
+    "vshock+compress+clos": {
+      "hgb": {
+        "VAL_spread": 0.004530180400043496,
+        "VAL_longonly_vs_univ": 0.0012323982776345137,
+        "VAL_days": 247,
+        "VAL_IC": 0.017123669275605092
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004984996812796111,
+        "VAL_longonly_vs_univ": 0.002555763981219097,
+        "VAL_days": 247,
+        "VAL_IC": -0.00954058570001777
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004838840507759783,
+        "VAL_longonly_vs_univ": 0.0012158381635022342,
+        "VAL_days": 247,
+        "VAL_IC": -0.0014661360303002044
+      }
+    },
+    "vshock+compress+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.002574079163197578,
+        "VAL_days": 247,
+        "VAL_IC": 0.012258696081411518
+      },
+      "lin_additive": {
+        "VAL_spread": 0.005257322740848347,
+        "VAL_longonly_vs_univ": 0.003041835370255867,
+        "VAL_days": 247,
+        "VAL_IC": -0.010424979898969927
+      },
+      "lin_pairs": {
+        "VAL_spread": -0.00045421772613243107,
+        "VAL_longonly_vs_univ": -0.001298729502579605,
+        "VAL_days": 247,
+        "VAL_IC": -0.015356397098663283
+      }
+    },
+    "vshock+pvdiv+amihud": {
+      "hgb": {
+        "VAL_spread": 0.0065390213563144345,
+        "VAL_longonly_vs_univ": 0.004548612393976554,
+        "VAL_days": 247,
+        "VAL_IC": 0.016819369397385674
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004411741588702201,
+        "VAL_longonly_vs_univ": 0.002624705940090768,
+        "VAL_days": 247,
+        "VAL_IC": -0.02329190312625496
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.008095320800610572,
+        "VAL_longonly_vs_univ": 0.005015249835869068,
+        "VAL_days": 247,
+        "VAL_IC": -0.01463613876943251
+      }
+    },
+    "vshock+pvdiv+clos": {
+      "hgb": {
+        "VAL_spread": 0.006573734289200651,
+        "VAL_longonly_vs_univ": 0.0026308343494658836,
+        "VAL_days": 247,
+        "VAL_IC": 0.01751420781670639
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004951101062413163,
+        "VAL_longonly_vs_univ": 0.003187652850575976,
+        "VAL_days": 247,
+        "VAL_IC": -0.003819859196828641
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0030148433003669237,
+        "VAL_longonly_vs_univ": 0.0013726504399528036,
+        "VAL_days": 247,
+        "VAL_IC": -0.007569918190632033
+      }
+    },
+    "vshock+pvdiv+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0005038255402832053,
+        "VAL_days": 247,
+        "VAL_IC": 0.008946496494295993
+      },
+      "lin_additive": {
+        "VAL_spread": 0.006000034514033523,
+        "VAL_longonly_vs_univ": 0.0027696739750240505,
+        "VAL_days": 247,
+        "VAL_IC": -0.0005369949826862586
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.007838795366497467,
+        "VAL_longonly_vs_univ": 0.002771018514897084,
+        "VAL_days": 247,
+        "VAL_IC": 0.0008213511372970537
+      }
+    },
+    "vshock+amihud+clos": {
+      "hgb": {
+        "VAL_spread": 0.00740141370278975,
+        "VAL_longonly_vs_univ": 0.005316494259360904,
+        "VAL_days": 247,
+        "VAL_IC": 0.01815025304867128
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004754823189326536,
+        "VAL_longonly_vs_univ": 0.0029626372459920446,
+        "VAL_days": 247,
+        "VAL_IC": -0.022500560937351418
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00795344791906151,
+        "VAL_longonly_vs_univ": 0.0034576154291324126,
+        "VAL_days": 247,
+        "VAL_IC": -0.001602120145965663
+      }
+    },
+    "vshock+amihud+ret5": {
+      "hgb": {
+        "VAL_spread": 0.008661941126117727,
+        "VAL_longonly_vs_univ": 0.0070722657224491555,
+        "VAL_days": 247,
+        "VAL_IC": 0.010743810120889994
+      },
+      "lin_additive": {
+        "VAL_spread": 0.006984647228048541,
+        "VAL_longonly_vs_univ": 0.005955416647262762,
+        "VAL_days": 247,
+        "VAL_IC": -0.02798993632695306
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00418122629681716,
+        "VAL_longonly_vs_univ": 0.002916682694092234,
+        "VAL_days": 247,
+        "VAL_IC": 0.00031347446359477146
+      }
+    },
+    "vshock+clos+ret5": {
+      "hgb": {
+        "VAL_spread": 0.004590999994978855,
+        "VAL_longonly_vs_univ": 0.0029181815231115204,
+        "VAL_days": 247,
+        "VAL_IC": 0.01664883815592733
+      },
+      "lin_additive": {
+        "VAL_spread": 0.007059948432355543,
+        "VAL_longonly_vs_univ": 0.004438009312330748,
+        "VAL_days": 247,
+        "VAL_IC": 0.020169979439369205
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.008071394466226458,
+        "VAL_longonly_vs_univ": 0.006096756972952585,
+        "VAL_days": 247,
+        "VAL_IC": 0.01767093132131271
+      }
+    },
+    "compress+pvdiv+amihud": {
+      "hgb": {
+        "VAL_spread": 0.003812417857893778,
+        "VAL_longonly_vs_univ": 0.0025556987276409223,
+        "VAL_days": 247,
+        "VAL_IC": 0.0031810003873767602
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0008098885655730575,
+        "VAL_longonly_vs_univ": 0.0008352518989196357,
+        "VAL_days": 247,
+        "VAL_IC": -0.019755280305232596
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.001669649599549021,
+        "VAL_longonly_vs_univ": 0.001966030224406558,
+        "VAL_days": 247,
+        "VAL_IC": -0.013859949241088767
+      }
+    },
+    "compress+pvdiv+clos": {
+      "hgb": {
+        "VAL_spread": -0.0008846947337085326,
+        "VAL_longonly_vs_univ": -0.0003230390379143016,
+        "VAL_days": 247,
+        "VAL_IC": -0.00261008468009768
+      },
+      "lin_additive": {
+        "VAL_spread": 0.002658937701851907,
+        "VAL_longonly_vs_univ": 0.003229113563292944,
+        "VAL_days": 247,
+        "VAL_IC": -0.001434383778706618
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0026814698412315975,
+        "VAL_longonly_vs_univ": 0.0030222586966662073,
+        "VAL_days": 247,
+        "VAL_IC": -0.005009350091703388
+      }
+    },
+    "compress+pvdiv+ret5": {
+      "hgb": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.0033364289306857236,
+        "VAL_days": 247,
+        "VAL_IC": 0.006252564174698589
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0005071381267703272,
+        "VAL_longonly_vs_univ": 0.0007693822017222061,
+        "VAL_days": 247,
+        "VAL_IC": -0.0032030892499804774
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00419903834171672,
+        "VAL_longonly_vs_univ": 0.0024527910300834272,
+        "VAL_days": 247,
+        "VAL_IC": 0.004157997180572422
+      }
+    },
+    "compress+amihud+clos": {
+      "hgb": {
+        "VAL_spread": 0.004947985238058584,
+        "VAL_longonly_vs_univ": 0.0033313413168444663,
+        "VAL_days": 247,
+        "VAL_IC": 0.012664757756372462
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0040497047650391825,
+        "VAL_longonly_vs_univ": 0.004061259899302525,
+        "VAL_days": 247,
+        "VAL_IC": -0.018637910859085394
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004804340755415013,
+        "VAL_longonly_vs_univ": 0.004578300152593687,
+        "VAL_days": 247,
+        "VAL_IC": -0.008809149823169214
+      }
+    },
+    "compress+amihud+ret5": {
+      "hgb": {
+        "VAL_spread": 0.0058553553845790505,
+        "VAL_longonly_vs_univ": 0.005373338010691344,
+        "VAL_days": 247,
+        "VAL_IC": 0.009460256580958054
+      },
+      "lin_additive": {
+        "VAL_spread": 0.00212707941325081,
+        "VAL_longonly_vs_univ": 0.0023258913470680046,
+        "VAL_days": 247,
+        "VAL_IC": -0.03378809054442909
+      },
+      "lin_pairs": {
+        "VAL_spread": -0.0006311967288173783,
+        "VAL_longonly_vs_univ": 0.0029724095801377066,
+        "VAL_days": 247,
+        "VAL_IC": -0.009944931468736951
+      }
+    },
+    "compress+clos+ret5": {
+      "hgb": {
+        "VAL_spread": 0.00674236172680938,
+        "VAL_longonly_vs_univ": 0.003088262727739017,
+        "VAL_days": 247,
+        "VAL_IC": 0.01167974942145728
+      },
+      "lin_additive": {
+        "VAL_spread": 0.005690482762830325,
+        "VAL_longonly_vs_univ": 0.003482043076695422,
+        "VAL_days": 247,
+        "VAL_IC": 0.022418913681334383
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.006294139567792974,
+        "VAL_longonly_vs_univ": 0.005310624015037502,
+        "VAL_days": 247,
+        "VAL_IC": 0.015885249174367476
+      }
+    },
+    "pvdiv+amihud+clos": {
+      "hgb": {
+        "VAL_spread": 0.0028586947778415027,
+        "VAL_longonly_vs_univ": 0.0031448193935878724,
+        "VAL_days": 247,
+        "VAL_IC": 0.007103661644158518
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004280623799976174,
+        "VAL_longonly_vs_univ": 0.004470527492474486,
+        "VAL_days": 247,
+        "VAL_IC": -0.006465422694011872
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.0033877935131835448,
+        "VAL_longonly_vs_univ": 0.0021341758427020755,
+        "VAL_days": 247,
+        "VAL_IC": -0.01056792484678593
+      }
+    },
+    "pvdiv+amihud+ret5": {
+      "hgb": {
+        "VAL_spread": 0.005832051297215388,
+        "VAL_longonly_vs_univ": 0.004967647797453418,
+        "VAL_days": 247,
+        "VAL_IC": 0.005814633920659763
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0015651021009224705,
+        "VAL_longonly_vs_univ": 0.0026992944343627095,
+        "VAL_days": 247,
+        "VAL_IC": -0.018372671946808892
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004227050006466636,
+        "VAL_longonly_vs_univ": 0.0016913315328793207,
+        "VAL_days": 247,
+        "VAL_IC": 0.006846067448785847
+      }
+    },
+    "pvdiv+clos+ret5": {
+      "hgb": {
+        "VAL_spread": 0.005067097659059175,
+        "VAL_longonly_vs_univ": 0.0023160795259153676,
+        "VAL_days": 247,
+        "VAL_IC": 0.01268782766490868
+      },
+      "lin_additive": {
+        "VAL_spread": 0.0025943705834471213,
+        "VAL_longonly_vs_univ": 0.0024916773609327436,
+        "VAL_days": 247,
+        "VAL_IC": 0.025152088446853602
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.004461795985875977,
+        "VAL_longonly_vs_univ": 0.00380234772933498,
+        "VAL_days": 247,
+        "VAL_IC": 0.01520979996232842
+      }
+    },
+    "amihud+clos+ret5": {
+      "hgb": {
+        "VAL_spread": 0.006203401276761397,
+        "VAL_longonly_vs_univ": 0.0038493468053790517,
+        "VAL_days": 247,
+        "VAL_IC": 0.014020559648707702
+      },
+      "lin_additive": {
+        "VAL_spread": 0.004995181958285335,
+        "VAL_longonly_vs_univ": 0.004067881537551986,
+        "VAL_days": 247,
+        "VAL_IC": 0.013374349428568504
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.00856522423823401,
+        "VAL_longonly_vs_univ": 0.006255396102908955,
+        "VAL_days": 247,
+        "VAL_IC": 0.022458042446789207
+      }
+    },
+    "ALL6": {
+      "hgb": {
+        "VAL_spread": 0.007886730860863101,
+        "VAL_longonly_vs_univ": 0.005734418852947074,
+        "VAL_days": 247,
+        "VAL_IC": 0.018820322859402633
+      },
+      "lin_additive": {
+        "VAL_spread": 0.006128598614020025,
+        "VAL_longonly_vs_univ": 0.004957740672714364,
+        "VAL_days": 247,
+        "VAL_IC": 0.006526134833118683
+      },
+      "lin_pairs": {
+        "VAL_spread": 0.006834174853317378,
+        "VAL_longonly_vs_univ": 0.004465841528195777,
+        "VAL_days": 247,
+        "VAL_IC": 0.022789653880546074
+      }
+    }
+  },
+  "C_ablation": {
+    "frozen_top3": {
+      "VAL_spread": 0.0058553553845790505,
+      "VAL_longonly_vs_univ": 0.005373338010691344,
+      "VAL_days": 247,
+      "VAL_IC": 0.009460256580958054
+    },
+    "drop_one_retrain": {
+      "ret5": {
+        "VAL_spread": 0.002804835511888572,
+        "VAL_longonly_vs_univ": 0.0006020311208935036,
+        "VAL_days": 247,
+        "VAL_IC": 0.009649933294026091
+      },
+      "amihud": {
+        "VAL_spread": NaN,
+        "VAL_longonly_vs_univ": 0.001232012604982322,
+        "VAL_days": 247,
+        "VAL_IC": 0.0028252147848766085
+      },
+      "compress": {
+        "VAL_spread": 0.0034578536713669233,
+        "VAL_longonly_vs_univ": 0.004828291801430619,
+        "VAL_days": 247,
+        "VAL_IC": 0.0040653169332250955
+      }
+    },
+    "perm_importance_VAL": {
+      "ret5": {
+        "mean_drop_in_spread": 0.004149238072730174,
+        "sd": 0.0011591471060568843
+      },
+      "amihud": {
+        "mean_drop_in_spread": 0.0013056203382567143,
+        "sd": 0.0014366395777701971
+      },
+      "compress": {
+        "mean_drop_in_spread": 0.0007221934664373346,
+        "sd": 0.000933115564940238
+      }
+    }
+  },
+  "D_subgroups_VAL": {
+    "liquidity": {
+      "illiquid": {
+        "spread": NaN,
+        "longonly_vs_univ": -0.000478487404154496,
+        "rows": 15805,
+        "days": 247
+      },
+      "mid": {
+        "spread": NaN,
+        "longonly_vs_univ": 0.0034857611761173525,
+        "rows": 15804,
+        "days": 247
+      },
+      "liquid": {
+        "spread": 0.0065001049494433595,
+        "longonly_vs_univ": 0.006874779768268306,
+        "rows": 15804,
+        "days": 247
+      }
+    },
+    "volatility": {
+      "midvol": {
+        "spread": NaN,
+        "longonly_vs_univ": 0.0045366088656337835,
+        "rows": 15804,
+        "days": 247
+      },
+      "lowvol": {
+        "spread": 0.005007602544220808,
+        "longonly_vs_univ": 0.002173471000248865,
+        "rows": 15805,
+        "days": 193
+      },
+      "highvol": {
+        "spread": 0.006477612105108851,
+        "longonly_vs_univ": 0.008531225589093605,
+        "rows": 15804,
+        "days": 221
+      }
+    },
+    "kse_regime": {
+      "above_sma200": {
+        "spread": 0.0058553553845790505,
+        "longonly_vs_univ": 0.005373338010691344,
+        "rows": 47413,
+        "days": 247
+      }
+    }
+  },
+  "E_concentration": {
+    "distinct_symbols_in_top_decile": 223,
+    "top10_symbols_share_of_excess_pnl": 1.0502963126609626,
+    "top10_symbols": [
+      "ZUMA",
+      "QTECH",
+      "KOSM",
+      "FPJM",
+      "PREMA",
+      "KML",
+      "BECO",
+      "BNL",
+      "LPL",
+      "AIRLINK"
+    ],
+    "longonly_excl_top10_symbols": 0.0005119521738170239,
+    "spread_excl_top10_symbols": 0.0003320809756412201,
+    "longonly_mean": 0.005373338010691344,
+    "longonly_median_day": 0.002581366922002521,
+    "longonly_drop_best5_days": 0.0038198685037812677,
+    "longonly_drop_worst5_days": 0.006415592668115301,
+    "frac_days_positive_longonly": 0.5910931174089069,
+    "days": 247,
+    "days_top10_share_of_total": 0.49938220282458673
+  },
+  "F_weighting": {
+    "equal_weight_longonly": 0.005373338010691344,
+    "liquidity_weighted_longonly": 0.005086837711214785
+  },
+  "G_nonoverlap_phases_VAL": {
+    "per_phase": {
+      "phase0": {
+        "spread": 0.00634044022798898,
+        "longonly": 0.005679835508669782,
+        "days": 50
+      },
+      "phase1": {
+        "spread": -6.336917434650091e-05,
+        "longonly": 0.0038257707010573728,
+        "days": 50
+      },
+      "phase2": {
+        "spread": 0.0145075722490866,
+        "longonly": 0.010794363249318753,
+        "days": 49
+      },
+      "phase3": {
+        "spread": 0.0037815024876513025,
+        "longonly": 0.0024906266389805557,
+        "days": 49
+      },
+      "phase4": {
+        "spread": 0.004821521738953966,
+        "longonly": 0.0041014219107701685,
+        "days": 49
+      }
+    },
+    "mean_longonly": 0.005378403601759326
+  },
+  "H_execution_costs_capacity": {
+    "base_cost0.5": [
+      0.005373338010691344,
+      247
+    ],
+    "cost1.0": [
+      0.005373338010691343,
+      247
+    ],
+    "cost1.5": [
+      0.005373338010691346,
+      247
+    ],
+    "cost2.0": [
+      0.005373338010691344,
+      247
+    ],
+    "excl_limit_locked_entry_or_exit": [
+      0.0006026317178223054,
+      247
+    ],
+    "excl_gap_over_3pct": [
+      0.005692885114903288,
+      245
+    ],
+    "liquidity_turn60_ge_10M": [
+      0.009301729429723767,
+      247
+    ],
+    "liquidity_turn60_ge_50M": [
+      0.006375157849905667,
+      247
+    ],
+    "frac_entries_limit_locked": 0.019340687153312382,
+    "frac_exits_limit_locked": 0.04500875287368443
+  },
+  "I_placebos_VAL_longonly": {
+    "observed": 0.005373338010691344,
+    "cross_section_preserving_mean": 0.0007900882211506412,
+    "cross_section_preserving_p95": 0.002812238779207881,
+    "time_shift_mean": NaN,
+    "time_shift_p95": NaN,
+    "p_value_time_shift": 0.0
+  },
+  "J_leakage_timing": {
+    "longonly_features_lagged_1_session": 0.004904819021774277,
+    "days": 246,
+    "note": "features computed from data up to close t (verified in common.py); lagging by 1 session should weaken a genuinely timely signal",
+    "outcome_definition": "open t+1 to close t+5, net of 0.5% cost; entry uses only information at close t"
+  }
+}
