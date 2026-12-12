@@ -1,0 +1,60 @@
+date,public_time,usable_from,name,type,category,detail,source_url,verified
+2022-03-08,day,2022-03-09,No-confidence motion filed against PM Imran Khan,unscheduled,political,start of 2022 political crisis,https://en.wikipedia.org/wiki/2022_Pakistani_constitutional_crisis,False
+2022-04-10,night (Sunday),2022-04-11,PM Imran Khan removed by no-confidence vote,unscheduled,political,,https://en.wikipedia.org/wiki/No-confidence_motion_against_Imran_Khan,False
+2022-06-10,evening,2022-06-13,Federal budget FY23,scheduled,budget,,https://www.finance.gov.pk/budget.html,False
+2022-08-29,evening,2022-08-30,IMF board completes 7th/8th EFF reviews,scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2023-05-09,afternoon,2023-05-10,Imran Khan arrested; nationwide riots,unscheduled,political,,https://en.wikipedia.org/wiki/May_9_riots,False
+2023-06-09,evening,2023-06-12,Federal budget FY24,scheduled,budget,,https://www.finance.gov.pk/budget.html,False
+2023-06-30,morning,2023-06-30,IMF staff-level agreement on USD3bn SBA,unscheduled,imf,announced before open,https://www.imf.org/en/Countries/PAK,False
+2023-07-12,evening,2023-07-13,IMF board approves USD3bn SBA,scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2023-08-05,day (Saturday),2023-08-07,Imran Khan convicted and arrested (Toshakhana),unscheduled,political,,https://en.wikipedia.org/wiki/Toshakhana_reference_case,False
+2024-01-11,evening,2024-01-12,IMF board completes first SBA review,scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2024-02-08,evening,2024-02-09,General election (results delayed),scheduled,election,,https://en.wikipedia.org/wiki/2024_Pakistani_general_election,False
+2024-04-29,evening,2024-04-30,IMF board completes final SBA review,scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2024-06-12,evening,2024-06-13,Federal budget FY25,scheduled,budget,,https://www.finance.gov.pk/budget.html,False
+2024-09-25,evening,2024-09-26,IMF board approves USD7bn EFF,scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2024-11-26,day,2024-11-27,PTI Islamabad protest and crackdown,unscheduled,political,,https://en.wikipedia.org/wiki/November_2024_Pakistan_protests,False
+2025-04-22,afternoon,2025-04-23,Pahalgam attack; India-Pakistan tensions,unscheduled,war,,https://en.wikipedia.org/wiki/2025_Pahalgam_attack,False
+2025-05-07,night before open,2025-05-07,Indian strikes (Operation Sindoor) and Pakistani response,unscheduled,war,,https://en.wikipedia.org/wiki/2025_India%E2%80%93Pakistan_conflict,False
+2025-05-09,evening,2025-05-12,IMF board completes first EFF review (+RSF),scheduled,imf,,https://www.imf.org/en/Countries/PAK,False
+2025-05-10,day (Saturday),2025-05-12,India-Pakistan ceasefire,unscheduled,war,,https://en.wikipedia.org/wiki/2025_India%E2%80%93Pakistan_conflict,False
+2025-06-10,evening,2025-06-11,Federal budget FY26,scheduled,budget,,https://www.finance.gov.pk/budget.html,False
+2022-01-24,after close,2022-01-25,SBP MPC 0bps to 9.75%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-03-08,after close,2022-03-09,SBP MPC 0bps to 9.75%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-04-07,after close,2022-04-08,SBP MPC +250bps to 12.25%,unscheduled,mpc,emergency/off-cycle; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-05-23,after close,2022-05-24,SBP MPC +150bps to 13.75%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-07-07,after close,2022-07-08,SBP MPC +125bps to 15.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-08-22,after close,2022-08-23,SBP MPC 0bps to 15.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-10-10,after close,2022-10-11,SBP MPC 0bps to 15.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2022-11-25,after close,2022-11-28,SBP MPC +100bps to 16.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-01-23,after close,2023-01-24,SBP MPC +100bps to 17.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-03-02,after close,2023-03-03,SBP MPC +300bps to 20.0%,unscheduled,mpc,emergency/off-cycle; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-04-04,after close,2023-04-05,SBP MPC +100bps to 21.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-06-12,after close,2023-06-13,SBP MPC 0bps to 21.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-06-26,after close,2023-06-27,SBP MPC +100bps to 22.0%,unscheduled,mpc,emergency/off-cycle; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-07-31,after close,2023-08-01,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-09-14,after close,2023-09-15,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-10-30,after close,2023-10-31,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2023-12-12,after close,2023-12-13,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-01-29,after close,2024-01-30,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-03-18,after close,2024-03-19,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-04-29,after close,2024-04-30,SBP MPC 0bps to 22.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-06-10,after close,2024-06-11,SBP MPC -150bps to 20.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-07-29,after close,2024-07-30,SBP MPC -100bps to 19.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-09-12,after close,2024-09-13,SBP MPC -200bps to 17.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-11-04,after close,2024-11-05,SBP MPC -250bps to 15.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2024-12-16,after close,2024-12-17,SBP MPC -200bps to 13.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2025-01-27,after close,2025-01-28,SBP MPC -100bps to 12.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2025-03-10,after close,2025-03-11,SBP MPC 0bps to 12.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2025-05-05,after close,2025-05-06,SBP MPC -100bps to 11.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2025-06-16,after close,2025-06-17,SBP MPC 0bps to 11.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2025-07-30,after close,2025-07-31,SBP MPC 0bps to 11.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2025-09-15,after close,2025-09-16,SBP MPC 0bps to 11.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2025-10-27,after close,2025-10-28,SBP MPC 0bps to 11.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2025-12-15,after close,2025-12-16,SBP MPC -50bps to 10.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2026-01-26,after close,2026-01-27,SBP MPC 0bps to 10.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2026-04-27,after close,2026-04-28,SBP MPC +100bps to 11.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2026-06-15,after close,2026-06-16,SBP MPC 0bps to 11.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2026-07-27,after close,2026-07-28,SBP MPC 0bps to 11.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,False
+2026-09-14,after close,2026-09-15,SBP MPC 0bps to 11.5%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
+2026-10-26,after close,2026-10-27,SBP MPC +50bps to 12.0%,scheduled,mpc,; surprise vs expected: unknown (no consensus data),https://www.sbp.org.pk/m_policy/index.htm,True
