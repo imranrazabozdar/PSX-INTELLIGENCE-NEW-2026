@@ -1,0 +1,1 @@
+log_date_utc,signal_date,entry_date,symbol,sector,hypothesis,onset_flag,rv1,rv5,ret1,ret5,range5_ratio,range10_ratio,close_location,low_vs_prior10_low,down_volume_ratio,entry_open,close_t,entry_gap_pct,upper_lock_entry,kse_regime_above_sma200,turnover_pkr_60d,close_t1,close_t3,close_t5,close_t10,close_t20,lower_lock_exit_flag,data_source,notes
