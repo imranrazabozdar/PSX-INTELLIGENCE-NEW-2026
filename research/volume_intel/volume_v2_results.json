@@ -1,0 +1,397 @@
+{
+  "status": "v2 corrections. DEV = development; VAL inspected (re-look); LEG inspected.",
+  "recount_3d_3d_3d": {
+    "DEV": {
+      "n": 320,
+      "top_tercile_rate": 0.396875
+    },
+    "VAL": {
+      "n": 194,
+      "top_tercile_rate": 0.4742268041237113
+    }
+  },
+  "T5_sequence_patterns_fixed": {
+    "DEV_base_rate": 0.3267736350459011,
+    "VAL_base_rate": 0.33554129579797143,
+    "table": [
+      {
+        "pattern": "1d|1d|0u",
+        "DEV_n": 213,
+        "DEV_rate": 0.46948,
+        "DEV_lift": 1.43672,
+        "VAL_n": 104,
+        "VAL_rate": 0.39423,
+        "VAL_lift": 1.17491,
+        "VAL_z": 1.26756,
+        "VAL_p_two_sided": 0.20495,
+        "VAL_BH_q_within_selected": 0.68318
+      },
+      {
+        "pattern": "0d|0u|3d",
+        "DEV_n": 213,
+        "DEV_rate": 0.41784,
+        "DEV_lift": 1.27868,
+        "VAL_n": 95,
+        "VAL_rate": 0.34737,
+        "VAL_lift": 1.03525,
+        "VAL_z": 0.24414,
+        "VAL_p_two_sided": 0.80712,
+        "VAL_BH_q_within_selected": 0.91765
+      },
+      {
+        "pattern": "3u|3d|3d",
+        "DEV_n": 330,
+        "DEV_rate": 0.39697,
+        "DEV_lift": 1.21482,
+        "VAL_n": 203,
+        "VAL_rate": 0.38424,
+        "VAL_lift": 1.14512,
+        "VAL_z": 1.46936,
+        "VAL_p_two_sided": 0.14174,
+        "VAL_BH_q_within_selected": 0.68318
+      },
+      {
+        "pattern": "3d|3d|3d",
+        "DEV_n": 320,
+        "DEV_rate": 0.39688,
+        "DEV_lift": 1.21453,
+        "VAL_n": 194,
+        "VAL_rate": 0.47423,
+        "VAL_lift": 1.41332,
+        "VAL_z": 4.09096,
+        "VAL_p_two_sided": 4e-05,
+        "VAL_BH_q_within_selected": 0.00043
+      },
+      {
+        "pattern": "1d|0u|0u",
+        "DEV_n": 274,
+        "DEV_rate": 0.37956,
+        "DEV_lift": 1.16154,
+        "VAL_n": 146,
+        "VAL_rate": 0.37671,
+        "VAL_lift": 1.1227,
+        "VAL_z": 1.05356,
+        "VAL_p_two_sided": 0.29208,
+        "VAL_BH_q_within_selected": 0.73021
+      },
+      {
+        "pattern": "3d|3u|3d",
+        "DEV_n": 340,
+        "DEV_rate": 0.37647,
+        "DEV_lift": 1.15208,
+        "VAL_n": 221,
+        "VAL_rate": 0.32127,
+        "VAL_lift": 0.95746,
+        "VAL_z": -0.44941,
+        "VAL_p_two_sided": 0.65313,
+        "VAL_BH_q_within_selected": 0.91765
+      },
+      {
+        "pattern": "3d|3d|3u",
+        "DEV_n": 482,
+        "DEV_rate": 0.37137,
+        "DEV_lift": 1.13647,
+        "VAL_n": 345,
+        "VAL_rate": 0.33043,
+        "VAL_lift": 0.98478,
+        "VAL_z": -0.20088,
+        "VAL_p_two_sided": 0.8408,
+        "VAL_BH_q_within_selected": 0.91765
+      },
+      {
+        "pattern": "1d|1u|1d",
+        "DEV_n": 205,
+        "DEV_rate": 0.37073,
+        "DEV_lift": 1.13452,
+        "VAL_n": 149,
+        "VAL_rate": 0.32215,
+        "VAL_lift": 0.96008,
+        "VAL_z": -0.34625,
+        "VAL_p_two_sided": 0.72916,
+        "VAL_BH_q_within_selected": 0.91765
+      },
+      {
+        "pattern": "3u|3u|1d",
+        "DEV_n": 254,
+        "DEV_rate": 0.36614,
+        "DEV_lift": 1.12048,
+        "VAL_n": 160,
+        "VAL_rate": 0.3625,
+        "VAL_lift": 1.08034,
+        "VAL_z": 0.72219,
+        "VAL_p_two_sided": 0.47018,
+        "VAL_BH_q_within_selected": 0.91765
+      },
+      {
+        "pattern": "2d|0d|0d",
+        "DEV_n": 278,
+        "DEV_rate": 0.36331,
+        "DEV_lift": 1.11181,
+        "VAL_n": 91,
+        "VAL_rate": 0.34066,
+        "VAL_lift": 1.01525,
+        "VAL_z": 0.1034,
+        "VAL_p_two_sided": 0.91765,
+        "VAL_BH_q_within_selected": 0.91765
+      }
+    ]
+  },
+  "T3_volume_only_incremental": {
+    "h1": {
+      "DEV_internal": {
+        "IC_base": 0.07691190061277169,
+        "IC_with_volume": 0.06887947302894457,
+        "increment": -0.008032427583827112,
+        "CI95": [
+          -0.011885076166506874,
+          -0.0033614345127195547
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.10017690573224902,
+        "IC_with_volume": 0.10040658979275241,
+        "increment": 0.00022968406050340157,
+        "CI95": [
+          -0.005390895363914733,
+          0.008184316494162892
+        ],
+        "days": 247
+      }
+    },
+    "h3": {
+      "DEV_internal": {
+        "IC_base": 0.04760370475973972,
+        "IC_with_volume": 0.054295361973244825,
+        "increment": 0.0066916572135051,
+        "CI95": [
+          -0.000869819043363626,
+          0.015906799995699404
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.07317882557937093,
+        "IC_with_volume": 0.07674256791425703,
+        "increment": 0.00356374233488608,
+        "CI95": [
+          -0.0025704581540105125,
+          0.010754298171501024
+        ],
+        "days": 247
+      }
+    },
+    "h5": {
+      "DEV_internal": {
+        "IC_base": 0.04239085164839614,
+        "IC_with_volume": 0.04755241237444638,
+        "increment": 0.0051615607260502355,
+        "CI95": [
+          -0.007258430099568374,
+          0.020968505452798394
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.050325465941143725,
+        "IC_with_volume": 0.0632300782901939,
+        "increment": 0.012904612349050184,
+        "CI95": [
+          0.005185892323698153,
+          0.023794793659792014
+        ],
+        "days": 247
+      }
+    },
+    "h10": {
+      "DEV_internal": {
+        "IC_base": 0.00040292355774980046,
+        "IC_with_volume": 0.004477327178412963,
+        "increment": 0.004074403620663162,
+        "CI95": [
+          -0.008602441273977569,
+          0.014584324966048038
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.02168727947769192,
+        "IC_with_volume": 0.030596366791047706,
+        "increment": 0.008909087313355789,
+        "CI95": [
+          0.0018296523156494879,
+          0.016706185779373568
+        ],
+        "days": 247
+      }
+    },
+    "h20": {
+      "DEV_internal": {
+        "IC_base": -0.048341542473996316,
+        "IC_with_volume": -0.04913791912613993,
+        "increment": -0.0007963766521436161,
+        "CI95": [
+          -0.009106036941048955,
+          0.007805398274054288
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": -0.0020312420497241137,
+        "IC_with_volume": -0.0028774983383606893,
+        "increment": -0.0008462562886365758,
+        "CI95": [
+          -0.00822059771021165,
+          0.00507508384756236
+        ],
+        "days": 247
+      }
+    }
+  },
+  "T4_pattern_vs_reversal": {
+    "DEV": {
+      "pattern_n": 320,
+      "pattern_mean_fex5": 0.012087382943630284,
+      "nonpattern_mean_fex5": -3.559562083083345e-05,
+      "bottom_ret5_decile_no_pattern": 0.009886129907515407,
+      "bottom_ret5_decile_with_pattern": 0.024237122187979337,
+      "bottom_ret5_with_pattern_n": 138,
+      "three_down_normal_volume_mean": 0.0016646078879674225
+    },
+    "VAL": {
+      "pattern_n": 194,
+      "pattern_mean_fex5": 0.022056198311937114,
+      "nonpattern_mean_fex5": -7.899171984928264e-05,
+      "bottom_ret5_decile_no_pattern": 0.008176020961494543,
+      "bottom_ret5_decile_with_pattern": 0.027039495654551927,
+      "bottom_ret5_with_pattern_n": 99,
+      "three_down_normal_volume_mean": 0.0002429850547144467
+    }
+  },
+  "T4_increment_over_reversal_baseline": {
+    "h1": {
+      "DEV_internal": {
+        "IC_base": 0.0591708508031046,
+        "IC_with_volume": 0.0591708508031046,
+        "increment": 0.0,
+        "CI95": [
+          0.0,
+          0.0
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.12534386316325558,
+        "IC_with_volume": 0.12584820631827578,
+        "increment": 0.0005043431550202255,
+        "CI95": [
+          -0.0024237493567709693,
+          0.002545539936914469
+        ],
+        "days": 247
+      }
+    },
+    "h5": {
+      "DEV_internal": {
+        "IC_base": 0.05369987884795689,
+        "IC_with_volume": 0.05369987884795689,
+        "increment": 0.0,
+        "CI95": [
+          0.0,
+          0.0
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.06478939830244372,
+        "IC_with_volume": 0.062143346311387446,
+        "increment": -0.002646051991056268,
+        "CI95": [
+          -0.004806909331547755,
+          -0.00010214972095303225
+        ],
+        "days": 247
+      }
+    },
+    "h10": {
+      "DEV_internal": {
+        "IC_base": -0.0022990887752239292,
+        "IC_with_volume": -0.003497675732014499,
+        "increment": -0.0011985869567905677,
+        "CI95": [
+          -0.004043640105561952,
+          0.0011047756635783168
+        ],
+        "days": 333
+      },
+      "VAL_frozen_re_look": {
+        "IC_base": 0.03775151638765003,
+        "IC_with_volume": 0.03089924779975504,
+        "increment": -0.006852268587894988,
+        "CI95": [
+          -0.010766207034447278,
+          -0.001659561468274488
+        ],
+        "days": 247
+      }
+    }
+  },
+  "T5_sync_time_series": {
+    "DEV": {
+      "n_days": 636,
+      "slope_kse_f5_on_sync": 0.010458950262299703,
+      "t_NW": 0.9452702853046329,
+      "slope_ew_f5_on_sync": 0.021164517716984344,
+      "t_NW_ew": 1.4018722791814466,
+      "kse_f5_by_quintile": {
+        "0": 0.00899,
+        "1": -0.00404,
+        "2": 0.00417,
+        "3": 0.00671,
+        "4": 0.00753
+      },
+      "ew_f5_by_quintile": {
+        "0": 0.00786,
+        "1": -0.00668,
+        "2": 0.00313,
+        "3": 0.00778,
+        "4": 0.00827
+      }
+    },
+    "VAL": {
+      "n_days": 247,
+      "slope_kse_f5_on_sync": 0.036419755851065876,
+      "t_NW": 1.0510269264916812,
+      "slope_ew_f5_on_sync": 0.03881701887559643,
+      "t_NW_ew": 1.140424328018899,
+      "kse_f5_by_quintile": {
+        "0": 0.00923,
+        "1": 0.00322,
+        "2": 0.01096,
+        "3": 0.00942,
+        "4": 0.01711
+      },
+      "ew_f5_by_quintile": {
+        "0": 0.01178,
+        "1": 0.00406,
+        "2": 0.01444,
+        "3": 0.01118,
+        "4": 0.02152
+      }
+    },
+    "DEV_placebo_t_95pct_abs": 1.9897729305149976,
+    "note": "market-level series; within-date tests are undefined for date-constant features"
+  },
+  "T5_sector_time_series_pooled_mean_slope": {
+    "DEV": {
+      "mean_slope": 0.005674582781708509,
+      "n_sectors": 23,
+      "share_positive": 0.6086956521739131
+    },
+    "VAL": {
+      "mean_slope": 0.01227668067468228,
+      "n_sectors": 23,
+      "share_positive": 0.6521739130434783
+    }
+  }
+}
