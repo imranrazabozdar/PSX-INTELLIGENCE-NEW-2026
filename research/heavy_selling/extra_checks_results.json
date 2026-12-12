@@ -1,0 +1,191 @@
+{
+  "DEV": {
+    "exec5_events_net_cost0.5": -0.00018321805592636108,
+    "exec5_universe_net_cost0.5": -0.0023126695581877706,
+    "exec5_event_minus_universe": 0.0021294515022614096,
+    "exec5_events_n_fillable": 312,
+    "exec5_events_net_cost1.0": -0.005183218055926362,
+    "exec5_universe_net_cost1.0": -0.007312669558187771,
+    "nonoverlap_n": 227,
+    "nonoverlap_fex5_mean": 0.014859311421109684,
+    "nonoverlap_fex5_excl_top10_stocks": 0.023434560704712008,
+    "fex5_mean_stock_clustered_se": 0.0067010211128896114,
+    "fex5_mean": 0.012087382943630282,
+    "sectors": {
+      "COMMERCIAL BANKS": {
+        "mean": 0.01343,
+        "size": 32
+      },
+      "POWER GENERATION & DISTRIBUTION": {
+        "mean": -0.02263,
+        "size": 32
+      },
+      "FOOD & PERSONAL CARE PRODUCTS": {
+        "mean": 0.01182,
+        "size": 26
+      },
+      "TECHNOLOGY & COMMUNICATION": {
+        "mean": 0.01851,
+        "size": 23
+      },
+      "ENGINEERING": {
+        "mean": -0.02273,
+        "size": 22
+      },
+      "INV. BANKS / INV. COS. / SECURITIES COS.": {
+        "mean": 0.03136,
+        "size": 19
+      },
+      "CEMENT": {
+        "mean": 0.01562,
+        "size": 15
+      },
+      "TEXTILE COMPOSITE": {
+        "mean": 0.00534,
+        "size": 15
+      },
+      "INSURANCE": {
+        "mean": 0.00608,
+        "size": 14
+      },
+      "TEXTILE SPINNING": {
+        "mean": 0.00478,
+        "size": 12
+      },
+      "PHARMACEUTICALS": {
+        "mean": -0.01675,
+        "size": 11
+      },
+      "GLASS & CERAMICS": {
+        "mean": 0.0074,
+        "size": 11
+      }
+    }
+  },
+  "VAL": {
+    "exec5_events_net_cost0.5": 0.01816161130692786,
+    "exec5_universe_net_cost0.5": 0.0008419973997142499,
+    "exec5_event_minus_universe": 0.01731961390721361,
+    "exec5_events_n_fillable": 182,
+    "exec5_events_net_cost1.0": 0.013161611306927853,
+    "exec5_universe_net_cost1.0": -0.00415800260028575,
+    "nonoverlap_n": 127,
+    "nonoverlap_fex5_mean": 0.01876581467795982,
+    "nonoverlap_fex5_excl_top10_stocks": 0.02082824876013721,
+    "fex5_mean_stock_clustered_se": 0.01052466051706074,
+    "fex5_mean": 0.022056198311937114,
+    "sectors": {
+      "MODARABAS": {
+        "mean": -0.01402,
+        "size": 38
+      },
+      "INV. BANKS / INV. COS. / SECURITIES COS.": {
+        "mean": 0.04815,
+        "size": 25
+      },
+      "POWER GENERATION & DISTRIBUTION": {
+        "mean": 0.02634,
+        "size": 16
+      },
+      "FOOD & PERSONAL CARE PRODUCTS": {
+        "mean": 0.01253,
+        "size": 11
+      },
+      "SUGAR & ALLIED INDUSTRIES": {
+        "mean": 0.02725,
+        "size": 9
+      },
+      "TEXTILE COMPOSITE": {
+        "mean": 0.01319,
+        "size": 9
+      },
+      "ENGINEERING": {
+        "mean": 0.07357,
+        "size": 8
+      },
+      "MISCELLANEOUS": {
+        "mean": 0.05663,
+        "size": 8
+      },
+      "INSURANCE": {
+        "mean": -0.01777,
+        "size": 7
+      },
+      "COMMERCIAL BANKS": {
+        "mean": 0.03235,
+        "size": 7
+      },
+      "CABLE & ELECTRICAL GOODS": {
+        "mean": -0.04953,
+        "size": 6
+      },
+      "CHEMICAL": {
+        "mean": -0.04179,
+        "size": 5
+      }
+    }
+  },
+  "LEG": {
+    "exec5_events_net_cost0.5": 0.005726976757592973,
+    "exec5_universe_net_cost0.5": -0.003983920187705675,
+    "exec5_event_minus_universe": 0.009710896945298648,
+    "exec5_events_n_fillable": 286,
+    "exec5_events_net_cost1.0": 0.0007269767575929697,
+    "exec5_universe_net_cost1.0": -0.008983920187705675,
+    "nonoverlap_n": 213,
+    "nonoverlap_fex5_mean": 0.013453981813349327,
+    "nonoverlap_fex5_excl_top10_stocks": 0.015631141335671,
+    "fex5_mean_stock_clustered_se": 0.01362771378376927,
+    "fex5_mean": 0.004277692866995533,
+    "sectors": {
+      "TECHNOLOGY & COMMUNICATION": {
+        "mean": -0.06106,
+        "size": 32
+      },
+      "INV. BANKS / INV. COS. / SECURITIES COS.": {
+        "mean": -0.00217,
+        "size": 28
+      },
+      "MODARABAS": {
+        "mean": 0.03192,
+        "size": 26
+      },
+      "TEXTILE COMPOSITE": {
+        "mean": 0.02643,
+        "size": 21
+      },
+      "INSURANCE": {
+        "mean": 0.00716,
+        "size": 21
+      },
+      "FOOD & PERSONAL CARE PRODUCTS": {
+        "mean": -0.00467,
+        "size": 21
+      },
+      "SUGAR & ALLIED INDUSTRIES": {
+        "mean": 0.06034,
+        "size": 19
+      },
+      "COMMERCIAL BANKS": {
+        "mean": 0.0432,
+        "size": 16
+      },
+      "TEXTILE SPINNING": {
+        "mean": -0.06746,
+        "size": 13
+      },
+      "ENGINEERING": {
+        "mean": 0.01646,
+        "size": 12
+      },
+      "PHARMACEUTICALS": {
+        "mean": -0.00273,
+        "size": 11
+      },
+      "CHEMICAL": {
+        "mean": -0.01897,
+        "size": 11
+      }
+    }
+  }
+}

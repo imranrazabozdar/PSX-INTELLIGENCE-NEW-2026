@@ -1,0 +1,23 @@
+{
+  "DEV": {
+    "event_entry_gap_mean": 0.0058053305425370995,
+    "universe_entry_gap_mean": 0.002729077406303496,
+    "event_close_to_next_open_share_of_fex5": null,
+    "event_fex5_mean": 0.012087382943630284,
+    "event_gap_share_pct_of_fex5": 0.48028018716792187
+  },
+  "VAL": {
+    "event_entry_gap_mean": 0.013222789069590561,
+    "universe_entry_gap_mean": 0.0076704063152833206,
+    "event_close_to_next_open_share_of_fex5": null,
+    "event_fex5_mean": 0.022056198311937114,
+    "event_gap_share_pct_of_fex5": 0.5995044514282504
+  },
+  "LEG": {
+    "event_entry_gap_mean": 0.0012613936222224892,
+    "universe_entry_gap_mean": 0.005654007652283933,
+    "event_close_to_next_open_share_of_fex5": null,
+    "event_fex5_mean": 0.004277692866995534,
+    "event_gap_share_pct_of_fex5": 0.29487708945977636
+  }
+}
