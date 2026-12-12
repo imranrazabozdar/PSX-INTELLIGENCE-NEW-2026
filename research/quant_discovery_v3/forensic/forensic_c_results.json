@@ -5,37 +5,49 @@
       "DEV_spread_raw_sign": -0.0016229387488819675,
       "VAL_spread_raw_sign": 0.006380817167238112,
       "DEV_IC": -0.03296193949956523,
-      "VAL_IC": -0.022671193288312297
+      "VAL_IC": -0.022671193288312297,
+      "VAL_longonly_top_decile_rawfeature": 0.00202676419942476,
+      "VAL_longonly_bottom_decile_rawfeature": -0.004330996419189359
     },
     "compress": {
       "DEV_spread_raw_sign": -0.005978041772008117,
       "VAL_spread_raw_sign": 0.0022980260584553594,
       "DEV_IC": -0.047874832423483886,
-      "VAL_IC": -0.029478032530678794
+      "VAL_IC": -0.029478032530678794,
+      "VAL_longonly_top_decile_rawfeature": 0.0038303480558530448,
+      "VAL_longonly_bottom_decile_rawfeature": 0.0016153579683525557
     },
     "pvdiv": {
       "DEV_spread_raw_sign": NaN,
       "VAL_spread_raw_sign": NaN,
       "DEV_IC": -0.02466870192431459,
-      "VAL_IC": -0.0076765701769245
+      "VAL_IC": -0.0076765701769245,
+      "VAL_longonly_top_decile_rawfeature": NaN,
+      "VAL_longonly_bottom_decile_rawfeature": -0.005226236046290468
     },
     "amihud": {
       "DEV_spread_raw_sign": -0.00018259410787088243,
       "VAL_spread_raw_sign": 0.0013511345058527789,
       "DEV_IC": -0.03374943536280107,
-      "VAL_IC": -0.0467133614754067
+      "VAL_IC": -0.0467133614754067,
+      "VAL_longonly_top_decile_rawfeature": 0.003108378787394049,
+      "VAL_longonly_bottom_decile_rawfeature": 0.0015526544417991148
     },
     "clos": {
       "DEV_spread_raw_sign": 0.0027146215766600205,
       "VAL_spread_raw_sign": 0.004127545184922828,
       "DEV_IC": 0.009966138048844263,
-      "VAL_IC": 0.0020669163656765947
+      "VAL_IC": 0.0020669163656765947,
+      "VAL_longonly_top_decile_rawfeature": 0.0026259686964876534,
+      "VAL_longonly_bottom_decile_rawfeature": -0.0015247489625039366
     },
     "ret5": {
       "DEV_spread_raw_sign": -0.006663170036876981,
       "VAL_spread_raw_sign": -0.0010923941613541633,
       "DEV_IC": -0.050863770381961715,
-      "VAL_IC": -0.03415019920648141
+      "VAL_IC": -0.03415019920648141,
+      "VAL_longonly_top_decile_rawfeature": 0.0004941122349020063,
+      "VAL_longonly_bottom_decile_rawfeature": 0.00168403894414924
     }
   },
   "B_models": {
@@ -49,7 +61,7 @@
     },
     "compress": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": -0.0032159721602236457,
         "VAL_longonly_vs_univ": 0.002341620663442999,
         "VAL_days": 247,
         "VAL_IC": -0.016256716785387215
@@ -58,7 +70,7 @@
     "pvdiv": {
       "hgb": {
         "VAL_spread": NaN,
-        "VAL_longonly_vs_univ": NaN,
+        "VAL_longonly_vs_univ": -0.001682468157080118,
         "VAL_days": 247,
         "VAL_IC": 0.007019581189134793
       }
@@ -81,7 +93,7 @@
     },
     "ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": -0.0010531862658507548,
         "VAL_longonly_vs_univ": 0.0008092805355607432,
         "VAL_days": 247,
         "VAL_IC": 0.002675775131478618
@@ -89,7 +101,7 @@
     },
     "vshock+compress": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.008803128255049699,
         "VAL_longonly_vs_univ": 0.005067564192923021,
         "VAL_days": 247,
         "VAL_IC": 0.009738668117917142
@@ -169,7 +181,7 @@
     },
     "vshock+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.002695205458295422,
         "VAL_longonly_vs_univ": 0.0010559526161093913,
         "VAL_days": 247,
         "VAL_IC": 0.009405177959357797
@@ -189,7 +201,7 @@
     },
     "compress+pvdiv": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": -0.006407699129275736,
         "VAL_longonly_vs_univ": 0.00040417575906028414,
         "VAL_days": 247,
         "VAL_IC": -0.009454933339329882
@@ -249,7 +261,7 @@
     },
     "compress+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.009117803454427607,
         "VAL_longonly_vs_univ": 0.001232012604982322,
         "VAL_days": 247,
         "VAL_IC": 0.0028252147848766085
@@ -309,7 +321,7 @@
     },
     "pvdiv+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.0011759961371617814,
         "VAL_longonly_vs_univ": 0.0008818693115628149,
         "VAL_days": 247,
         "VAL_IC": 0.013940650693015658
@@ -389,7 +401,7 @@
     },
     "vshock+compress+pvdiv": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.002948578917741735,
         "VAL_longonly_vs_univ": 0.0018286538686065686,
         "VAL_days": 247,
         "VAL_IC": 0.0026320760706071613
@@ -449,7 +461,7 @@
     },
     "vshock+compress+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.0055389500988211405,
         "VAL_longonly_vs_univ": 0.002574079163197578,
         "VAL_days": 247,
         "VAL_IC": 0.012258696081411518
@@ -509,7 +521,7 @@
     },
     "vshock+pvdiv+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.003458934662818394,
         "VAL_longonly_vs_univ": 0.0005038255402832053,
         "VAL_days": 247,
         "VAL_IC": 0.008946496494295993
@@ -629,7 +641,7 @@
     },
     "compress+pvdiv+ret5": {
       "hgb": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.004643762762142378,
         "VAL_longonly_vs_univ": 0.0033364289306857236,
         "VAL_days": 247,
         "VAL_IC": 0.006252564174698589
@@ -815,6 +827,7 @@
       "VAL_days": 247,
       "VAL_IC": 0.009460256580958054
     },
+    "ablation_ALL6_vs_top3_lin_additive_note": "see B_models for ALL6 linear-additive",
     "drop_one_retrain": {
       "ret5": {
         "VAL_spread": 0.002804835511888572,
@@ -823,7 +836,7 @@
         "VAL_IC": 0.009649933294026091
       },
       "amihud": {
-        "VAL_spread": NaN,
+        "VAL_spread": 0.009117803454427607,
         "VAL_longonly_vs_univ": 0.001232012604982322,
         "VAL_days": 247,
         "VAL_IC": 0.0028252147848766085
@@ -853,13 +866,13 @@
   "D_subgroups_VAL": {
     "liquidity": {
       "illiquid": {
-        "spread": NaN,
+        "spread": -0.001075736596195049,
         "longonly_vs_univ": -0.000478487404154496,
         "rows": 15805,
         "days": 247
       },
       "mid": {
-        "spread": NaN,
+        "spread": 0.0074357352801250045,
         "longonly_vs_univ": 0.0034857611761173525,
         "rows": 15804,
         "days": 247
@@ -873,7 +886,7 @@
     },
     "volatility": {
       "midvol": {
-        "spread": NaN,
+        "spread": 0.007710370817312263,
         "longonly_vs_univ": 0.0045366088656337835,
         "rows": 15804,
         "days": 247
@@ -992,6 +1005,14 @@
       0.006375157849905667,
       247
     ],
+    "ABS_top_decile_net_mean_cost0.5": 0.005162654277074264,
+    "ABS_top_decile_net_mean_cost1.0": 0.0001626542770742627,
+    "ABS_top_decile_net_mean_cost2.0": -0.009837345722925737,
+    "ABS_top_decile_excl_locked": -0.004201258587248928,
+    "ABS_universe_mean_net": -8.734604525833422e-06,
+    "top_decile_locked_entry_share": 0.05800082270670506,
+    "top_decile_mean_y_locked_entry": 0.014140834901412947,
+    "top_decile_mean_y_unlocked_entry": 0.011677613082537053,
     "frac_entries_limit_locked": 0.019340687153312382,
     "frac_exits_limit_locked": 0.04500875287368443
   },
@@ -999,8 +1020,8 @@
     "observed": 0.005373338010691344,
     "cross_section_preserving_mean": 0.0007900882211506412,
     "cross_section_preserving_p95": 0.002812238779207881,
-    "time_shift_mean": NaN,
-    "time_shift_p95": NaN,
+    "time_shift_mean": -0.0015140070588663959,
+    "time_shift_p95": 0.0008436472834781952,
     "p_value_time_shift": 0.0
   },
   "J_leakage_timing": {
