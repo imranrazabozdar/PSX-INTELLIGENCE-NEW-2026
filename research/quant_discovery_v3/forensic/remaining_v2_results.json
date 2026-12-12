@@ -1,0 +1,82 @@
+{
+  "status": "corrected re-implementation; previous other_methods.py MP returned 0 rows (not diagnosed)",
+  "MP": {
+    "rows": 266029,
+    "DEV_low_MP_decile_minus_universe_fwd5": [
+      0.0005990344420404864,
+      601
+    ],
+    "VAL_low_MP_decile_minus_universe_fwd5": [
+      0.00465026909946668,
+      247
+    ],
+    "VAL_placebo_p95": 0.0018978382617254068,
+    "VAL_placebo_mean": 7.085600321440289e-05
+  },
+  "NET": {
+    "rows": 218647,
+    "DEV_high_centrality": [
+      -0.000973927421543082,
+      586
+    ],
+    "VAL_high_centrality": [
+      -0.0024612312648027625,
+      247
+    ],
+    "DEV_peer_return_top": [
+      -0.0008097396767009832,
+      586
+    ],
+    "VAL_peer_return_top": [
+      0.005912197421314548,
+      247
+    ],
+    "DEV_peer_return_bottom": [
+      -0.00034742478956217545,
+      586
+    ],
+    "VAL_peer_return_bottom": [
+      3.403505266139185e-05,
+      247
+    ]
+  },
+  "STRESS": {
+    "DEV_sizes": {
+      "2": 290,
+      "1": 165,
+      "0": 161
+    },
+    "VAL_sizes": {
+      "1": 102,
+      "0": 80,
+      "2": 65
+    },
+    "DEV_means": {
+      "ew_f5": {
+        "0": 0.00978196060633913,
+        "1": 0.010622218826006852,
+        "2": -0.0004691491453673332
+      },
+      "kse_f20": {
+        "0": 0.011420818561455926,
+        "1": 0.0410553781332052,
+        "2": 0.009469496526279195
+      }
+    },
+    "VAL_means": {
+      "ew_f5": {
+        "0": 0.02343750691257395,
+        "1": 0.009601077357012757,
+        "2": 0.002222267580270318
+      },
+      "kse_f20": {
+        "0": 0.03181272314558068,
+        "1": 0.06302431132025141,
+        "2": 0.025011632103716208
+      }
+    },
+    "VAL_ew_f5_range_observed": 0.021215239332303633,
+    "VAL_placebo_p95_range": 0.012412779499798788,
+    "note": "cluster 1 has 19 DEV days and is absent in VAL; cannot be tested. Overlapping 5-day outcomes not adjusted."
+  }
+}

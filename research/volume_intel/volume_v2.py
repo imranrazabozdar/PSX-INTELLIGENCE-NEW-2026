@@ -23,7 +23,13 @@ rv20 = V / base(20)
 rv5 = V / base(5); rv10 = V / base(10); rv60 = V / base(60)
 accel = np.log(V.rolling(5, min_periods=5).mean() / V.rolling(15, min_periods=15).mean().shift(5))
 hi = (rv20 >= 1.5).astype(float).where(rv20.notna())
-run20 = hi * (hi.groupby((hi == 0).cumsum()).cumcount() + 1)  # consecutive days with rv20 >= 1.5 (within contiguous runs)
+def _run(col):
+    out = np.zeros(len(col)); c = 0
+    for i, v_ in enumerate(col):
+        c = c + 1 if (v_ == 1.0) else 0
+        out[i] = c if not np.isnan(v_) else np.nan
+    return out
+run20 = pd.DataFrame({c_: _run(hi[c_].values) for c_ in hi.columns}, index=hi.index)  # consecutive days with rv20 >= 1.5
 ret_ = ret
 sg = pd.DataFrame(np.where(ret.values < 0, "d", np.where(ret.values > 0, "u", "f")), index=ret.index, columns=ret.columns)
 bn = pd.DataFrame(np.digitize(rv20.values, [0.8, 1.5, 2.5]).astype(str), index=rv20.index, columns=rv20.columns)
