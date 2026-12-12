@@ -80,7 +80,6 @@ OUT["post1_AR"] = AR.shift(-1)
 OUT["post5_SAR"] = SAR.rolling(5, min_periods=5).sum().shift(-5)
 OUT["post1_SAR"] = SAR.shift(-1)
 OUT["theo_AR_E_E5"] = AR.rolling(6, min_periods=6).sum().shift(-5)  # includes event day E (gross, close E to E+5)
-OUT["kse_pre5"] = kr.rolling(5, min_periods=5).sum().shift(1)
 USABLE = (C > 0) & (V >= 1e5)
 pos_of = {d: i for i, d in enumerate(dates)}
 
